@@ -807,15 +807,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { nameUz, nameRu, descriptionUz, descriptionRu, price, wholesalePrice, categoryId, brandId } = req.body;
       
+      // Validate required fields
+      if (!nameUz || !nameRu || !price || !wholesalePrice) {
+        return res.status(400).json({
+          success: false,
+          message: 'Barcha majburiy maydonlarni to\'ldiring'
+        });
+      }
+      
       const productData = {
         nameUz,
         nameRu,
-        descriptionUz,
-        descriptionRu,
+        descriptionUz: descriptionUz || '',
+        descriptionRu: descriptionRu || '',
         price: price.toString(),
         wholesalePrice: wholesalePrice.toString(),
-        categoryId: categoryId || null,
-        brandId: brandId || null
+        categoryId: categoryId === 'none' ? null : parseInt(categoryId),
+        brandId: brandId === 'none' ? null : parseInt(brandId)
       };
 
       const product = await storage.createProduct(productData);
@@ -846,8 +854,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         descriptionRu,
         price: price.toString(),
         wholesalePrice: wholesalePrice.toString(),
-        categoryId: categoryId || null,
-        brandId: brandId || null
+        categoryId: categoryId === 'none' ? null : parseInt(categoryId),
+        brandId: brandId === 'none' ? null : parseInt(brandId)
       };
 
       await storage.updateProduct(productId, productData);
