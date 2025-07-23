@@ -1,0 +1,43 @@
+Juda to'g'ri qaror. Bu MVP (Minimal Hayotiy Mahsulot) yaratishdagi eng samarali yondashuvlardan biri. Bu bizga hozircha murakkab to'lov tizimlari integratsiyasiga vaqt sarflamasdan, buyurtma berish jarayonini boshidan oxirigacha to'liq ishlab chiqish va test qilish imkonini beradi. Haqiqiy to'lov tizimlarini keyinchalik, asosiy funksional ishlab bo'lingandan so'ng qo'shish ancha oson bo'ladi.
+
+Shu sababli, **6-Topshiriqni soddalashtiramiz**. Biz haqiqiy to'lov tizimi o'rniga eng oddiy va ishonchli usul – **"Naqd pul orqali to'lash" (Cash on Delivery)** mantig'ini qo'llaymiz.
+
+---
+
+### **6-TOPSHIRIQ (Soddalashtirilgan Versiya - To'lovsiz)**
+
+**Bosqich:** 2 - Savdo Mexanizmi (Buyurtmani Yakunlash)
+**Maqsad:** Foydalanuvchiga "Naqd pul orqali to'lash" usulini tanlab, buyurtmani yakunlash imkoniyatini berish va ushbu buyurtmani ma'lumotlar bazasida saqlash.
+
+**Bajarilishi Kerak Bo'lgan Vazifalar:**
+1.  **Ma'lumotlar Bazasi Jadvallarini Yaratish (O'zgarishsiz):**
+    * Oldingi topshiriqda rejalashtirilgan `Orders` va `OrderItems` jadvallari aynan ko'rsatilganidek yaratilishi shart. Bu kelajakda boshqa to'lov turlarini qo'shish uchun poydevor bo'ladi.
+2.  **Checkout Sahifasini O'zgartirish:**
+    * `/checkout` sahifasining "To'lov Usuli" qadamida foydalanuvchiga tanlash uchun variantlar ko'rsatilsin. Hozircha bu yerda faqat bitta variant bo'ladi: **"Naqd pul (kuryerga to'lash)"**.
+    * Yakuniy tugma nomi "To'lovga o'tish"dan **"Buyurtmani Tasdiqlash"**ga o'zgartirilsin.
+3.  **Buyurtmani Yakunlash Mantig'i:**
+    * Foydalanuvchi "Buyurtmani Tasdiqlash" tugmasini bosganda, quyidagi amallar bajarilishi kerak (hech qanday tashqi saytga yo'naltirish bo'lmaydi):
+        a. `Orders` jadvalida **`status='processing'`** (yoki `'yangi'`) bo'lgan yangi buyurtma yaratilsin. `payment_method` ustuniga `'naqd'` deb yozilsin.
+        b. Savatdagi barcha mahsulotlar `OrderItems` jadvaliga shu yangi buyurtma `id`si bilan saqlansin.
+        c. Foydalanuvchining savati avtomatik tarzda tozalanib qo'yilsin.
+        d. Foydalanuvchi darhol `/order-success/[orderId]` sahifasiga yo'naltirilsin (redirect).
+4.  **Buyurtma Muvaffaqiyatli Bajarilgani Sahifasi (O'zgarishsiz):**
+    * `/order-success/[orderId]` sahifasida "Rahmat, buyurtmangiz qabul qilindi!", buyurtma raqami va qisqacha ma'lumot ko'rsatilishi kerak.
+5.  **Admin uchun Bildirishnoma (Telegram):**
+    * Yangi buyurtma muvaffaqiyatli yaratilgandan so'ng, admin(lar)ning Telegram guruhiga yangi "naqd" buyurtma kelib tushgani haqida xabar yuborilsin.
+
+**"Bajarildi" Deb Hisoblash Uchun Kriteriylar:**
+* `Orders` va `OrderItems` jadvallari ma'lumotlar bazasida to'g'ri yaratilgan.
+* `/checkout` sahifasida "Naqd pul (kuryerga to'lash)" to'lov usulini tanlay olaman.
+* "Buyurtmani Tasdiqlash" tugmasini bosganimda:
+    * `Orders` jadvalida `status='processing'` bo'lgan yangi yozuv paydo bo'ladi.
+    * Barcha xarid qilingan mahsulotlar `OrderItems` jadvaliga to'g'ri saqlanadi.
+    * Mening savatim bir zumda bo'shaydi.
+* Meni `optombazar.uz` saytidagi buyurtmam muvaffaqiyatli ekanligi haqidagi sahifaga olib boradi.
+* Admin yangi "naqd" buyurtma haqida Telegram'da bildirishnoma oladi.
+
+---
+
+Shu bilan bizda to'liq ishlaydigan buyurtma berish sikli paydo bo'ladi. Foydalanuvchi saytga kirib, mahsulot tanlab, manzilini kiritib, buyurtma bera oladi. Bu MVP uchun ajoyib natija!
+
+Keyingi vazifamiz, ushbu tushayotgan buyurtmalarni oson boshqarish uchun **7-Topshiriq (Admin Paneli)**'ni yaratish bo'ladi.

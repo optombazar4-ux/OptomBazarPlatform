@@ -6,6 +6,7 @@ import { phoneSchema, verifyCodeSchema, type User } from "@shared/schema";
 import multer from "multer";
 import { uploadToR2, downloadFromR2, deleteFromR2 } from "./services/r2";
 import { smsService, generateVerificationCode } from "./services/sms";
+import { telegramService } from "./services/telegram";
 import { randomUUID } from "crypto";
 import session from "express-session";
 
@@ -555,7 +556,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const order = await storage.createOrder(orderData);
 
-      // Create order items
+      // Create order items and collect product details for notification
+      const orderItemsForNotification = [];
       for (const item of cartItems) {
         const calculation = cartCalculation.items.find((calc: any) => calc.productId === item.productId);
         if (calculation) {
@@ -566,7 +568,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
             pricePerItem: calculation.unitPrice.toString(),
             totalPriceForLine: calculation.finalPrice.toString(),
           });
+
+          // Get product details for notification
+          const product = await storage.getProductById(item.productId);
+          if (product) {
+            orderItemsForNotification.push({
+              productName: product.nameUz,
+              quantity: item.quantity,
+              price: new Intl.NumberFormat('uz-UZ').format(parseFloat(calculation.finalPrice.toString())) + ' so\'m'
+            });
+          }
         }
+      }
+
+      // Send Telegram notification
+      try {
+        await telegramService.sendOrderNotification({
+          orderNumber: `ORD-${order.id.toString().padStart(6, '0')}`,
+          customerName: contactInfo.fullName,
+          customerPhone: contactInfo.phoneNumber,
+          totalAmount: new Intl.NumberFormat('uz-UZ').format(parseFloat(order.grandTotal)) + ' so\'m',
+          deliveryAddress: `${deliveryAddress.region}, ${deliveryAddress.district}, ${deliveryAddress.address}`,
+          paymentMethod: 'Naqd pul (kuryerga to\'lash)',
+          orderItems: orderItemsForNotification
+        });
+      } catch (error) {
+        console.error('Telegram notification error:', error);
+        // Don't fail the order if notification fails
       }
 
       res.json({
@@ -610,6 +638,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({
         success: false,
         message: 'Buyurtmani olishda xatolik yuz berdi',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Test Telegram notification
+  app.post('/api/test/telegram', async (req, res) => {
+    try {
+      const success = await telegramService.sendTestMessage();
+      res.json({
+        success,
+        message: success ? 'Test xabar yuborildi' : 'Telegram bot konfiguratsiya qilinmagan'
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: 'Test xabar yuborishda xatolik',
         error: error instanceof Error ? error.message : 'Unknown error'
       });
     }
