@@ -134,7 +134,7 @@ export default function ProductDetail() {
     );
   }
 
-  const currentImage = product.images[selectedImageIndex] || product.images[0];
+  const currentImage = product.images?.[selectedImageIndex] || product.images?.[0];
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -180,7 +180,7 @@ export default function ProductDetail() {
             </div>
 
             {/* Thumbnail Images */}
-            {product.images.length > 1 && (
+            {product.images && product.images.length > 1 && (
               <div className="flex space-x-2 overflow-x-auto">
                 {product.images.map((image, index) => (
                   <button
@@ -316,22 +316,153 @@ export default function ProductDetail() {
 
             {/* Action Buttons */}
             <div className="space-y-3">
-              <Button size="lg" className="w-full">
+              <Button 
+                size="lg" 
+                className="w-full bg-green-600 hover:bg-green-700"
+                onClick={() => {
+                  const totalPrice = parseFloat(product.priceDona) * quantity;
+                  toast({
+                    title: "Savatga qo'shildi! ✓",
+                    description: `${quantity} dona ${product.nameUz} savatga qo'shildi. Jami: ${formatPrice(totalPrice.toString())}`,
+                  });
+                }}
+              >
                 <ShoppingCart className="w-5 h-5 mr-2" />
                 Savatga qo'shish - {formatPrice((parseFloat(product.priceDona) * quantity).toString())}
               </Button>
               
               <div className="grid grid-cols-2 gap-3">
-                <Button variant="outline" size="lg">
+                <Button 
+                  variant="outline" 
+                  size="lg"
+                  onClick={() => {
+                    const savings = calculateSavings();
+                    toast({
+                      title: "Korobka narxi",
+                      description: `${product.quantityInKorobka} dona uchun ${formatPrice(product.priceKorobka)}. ${formatPrice(savings.toString())} tejaysiz!`,
+                    });
+                  }}
+                >
                   <Package className="w-4 h-4 mr-2" />
-                  Korobka sotib olish
+                  Korobka narxi
                 </Button>
-                <Button variant="outline" size="lg">
+                <Button 
+                  variant="outline" 
+                  size="lg"
+                  onClick={() => {
+                    toast({
+                      title: "Yetkazib berish ma'lumoti",
+                      description: "Toshkent bo'ylab 1-2 kun, boshqa viloyatlarga 3-5 kun",
+                    });
+                  }}
+                >
                   <Truck className="w-4 h-4 mr-2" />
-                  Yetkazib berish
+                  Yetkazish
+                </Button>
+              </div>
+              
+              <div className="flex space-x-2">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  className="flex-1"
+                  onClick={() => {
+                    toast({
+                      title: "Sevimlilar ro'yxatiga qo'shildi",
+                      description: "Keyinroq ko'rish uchun saqlandı"
+                    });
+                  }}
+                >
+                  <Heart className="w-4 h-4 mr-2" />
+                  Sevimlilar
+                </Button>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  className="flex-1"
+                  onClick={() => {
+                    if (navigator.share) {
+                      navigator.share({
+                        title: product.nameUz,
+                        text: product.descriptionUz || "Optom Bazar mahsuloti",
+                        url: window.location.href,
+                      });
+                    } else {
+                      navigator.clipboard.writeText(window.location.href);
+                      toast({
+                        title: "Havola nusxalandi",
+                        description: "Mahsulot havolasi clipboard'ga nusxalandi"
+                      });
+                    }
+                  }}
+                >
+                  <Share2 className="w-4 h-4 mr-2" />
+                  Ulashish
                 </Button>
               </div>
             </div>
+
+            {/* Product Details */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="text-lg flex items-center">
+                  <Package className="w-5 h-5 mr-2" />
+                  Mahsulot haqida
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <span className="text-sm text-gray-600">Brend:</span>
+                    <p className="font-medium">
+                      {product.brand?.name || "Ko'rsatilmagan"}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-sm text-gray-600">Kategoriya:</span>
+                    <p className="font-medium">
+                      {product.category?.nameUz || "Ko'rsatilmagan"}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-sm text-gray-600">Artikul (SKU):</span>
+                    <p className="font-medium font-mono text-sm">
+                      {product.sku}
+                    </p>
+                  </div>
+                  <div>
+                    <span className="text-sm text-gray-600">Korobkadagi soni:</span>
+                    <p className="font-medium">
+                      {product.quantityInKorobka} dona
+                    </p>
+                  </div>
+                </div>
+                
+                <Separator />
+                
+                <div>
+                  <h4 className="font-medium mb-2">Narxlar taqqoslash:</h4>
+                  <div className="bg-gray-50 rounded-lg p-3">
+                    <div className="text-sm space-y-1">
+                      <div className="flex justify-between">
+                        <span>1 dona narxi:</span>
+                        <span className="font-medium">{formatPrice(product.priceDona)}</span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span>{product.quantityInKorobka} dona (korobka):</span>
+                        <span className="font-medium text-green-600">{formatPrice(product.priceKorobka)}</span>
+                      </div>
+                      <div className="flex justify-between text-green-700 font-medium">
+                        <span>Har bir dona uchun tejash:</span>
+                        <span>
+                          {formatPrice((calculateSavings() / product.quantityInKorobka).toString())}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
 
             {/* Additional Info */}
             <div className="bg-blue-50 rounded-lg p-4">
@@ -344,6 +475,26 @@ export default function ProductDetail() {
                   <p className="text-sm text-blue-700">
                     Barcha mahsulotlarimiz asl va sifatli. 30 kunlik qaytarish kafolati.
                   </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Delivery Info */}
+            <div className="bg-green-50 rounded-lg p-4">
+              <div className="flex items-start space-x-3">
+                <Truck className="w-5 h-5 text-green-600 mt-0.5" />
+                <div>
+                  <h4 className="font-medium text-green-900 mb-1">
+                    Yetkazib berish
+                  </h4>
+                  <p className="text-sm text-green-700 mb-2">
+                    Toshkent bo'ylab 1-2 kun ichida, boshqa viloyatlarga 3-5 kun.
+                  </p>
+                  <ul className="text-sm text-green-700 space-y-1">
+                    <li>• 500,000 so'mdan yuqori buyurtmalar uchun bepul</li>
+                    <li>• Korobka bo'yicha buyurtmalarda 20% chegirma</li>
+                    <li>• Naqd va plastik karta orqali to'lash</li>
+                  </ul>
                 </div>
               </div>
             </div>

@@ -2,7 +2,7 @@
 
 ## Overview
 
-This is a full-stack web application built with a React frontend and Express.js backend, featuring file upload capabilities through Cloudflare R2 storage and PostgreSQL database integration. The application uses modern development tools including TypeScript, Tailwind CSS, and shadcn/ui components.
+This is a full-stack Optom Bazar (wholesale marketplace) application built with React frontend and Express.js backend. The application features phone number SMS authentication, product catalog with categories and brands, file upload via Cloudflare R2, and PostgreSQL database integration. The interface is designed in Uzbek language for local market needs.
 
 ## User Preferences
 
