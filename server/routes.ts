@@ -2,21 +2,170 @@ import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { z } from "zod";
-import { insertUserSchema, type User } from "@shared/schema";
+import { phoneSchema, verifyCodeSchema, type User } from "@shared/schema";
 import multer from "multer";
 import { uploadToR2, downloadFromR2, deleteFromR2 } from "./services/r2";
+import { smsService, generateVerificationCode } from "./services/sms";
 import { randomUUID } from "crypto";
+import session from "express-session";
 
 const upload = multer({ storage: multer.memoryStorage() });
 
 export async function registerRoutes(app: Express): Promise<Server> {
+  // Session configuration
+  app.use(session({
+    secret: process.env.SESSION_SECRET || 'optom-bazar-secret-key',
+    resave: false,
+    saveUninitialized: false,
+    cookie: { 
+      secure: false, // Set to true in production with HTTPS
+      maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
+    }
+  }));
+
+  // Authentication routes
+  app.post("/api/auth/request-code", async (req, res) => {
+    try {
+      const { phoneNumber } = phoneSchema.parse(req.body);
+      
+      // Generate and save verification code
+      const code = generateVerificationCode();
+      const expiresAt = new Date(Date.now() + 5 * 60 * 1000); // 5 minutes
+      
+      await storage.createVerificationCode({
+        phoneNumber,
+        code,
+        expiresAt
+      });
+      
+      // Send SMS
+      const smsResult = await smsService.sendVerificationCode(phoneNumber, code);
+      
+      if (smsResult) {
+        res.json({
+          success: true,
+          message: "Tasdiqlash kodi yuborildi"
+        });
+      } else {
+        res.status(500).json({
+          success: false,
+          message: "SMS yuborishda xatolik yuz berdi"
+        });
+      }
+    } catch (error) {
+      res.status(400).json({
+        success: false,
+        message: "Telefon raqami noto'g'ri formatda",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  app.post("/api/auth/verify-code", async (req, res) => {
+    try {
+      const { phoneNumber, code } = verifyCodeSchema.parse(req.body);
+      
+      // Verify code
+      const verificationCode = await storage.getValidVerificationCode(phoneNumber, code);
+      
+      if (!verificationCode) {
+        return res.status(400).json({
+          success: false,
+          message: "Tasdiqlash kodi noto'g'ri yoki muddati tugagan"
+        });
+      }
+      
+      // Delete used verification code
+      await storage.deleteVerificationCode(verificationCode.id);
+      
+      // Check if user exists, if not create new user
+      let user = await storage.getUserByPhone(phoneNumber);
+      if (!user) {
+        user = await storage.createUser({
+          phoneNumber,
+          fullName: null
+        });
+      }
+      
+      // Create session
+      (req.session as any).userId = user.id;
+      (req.session as any).phoneNumber = user.phoneNumber;
+      
+      res.json({
+        success: true,
+        message: "Muvaffaqiyatli tizimga kirdingiz",
+        user: {
+          id: user.id,
+          phoneNumber: user.phoneNumber,
+          fullName: user.fullName
+        }
+      });
+    } catch (error) {
+      res.status(400).json({
+        success: false,
+        message: "Ma'lumotlar noto'g'ri",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  app.post("/api/auth/logout", (req, res) => {
+    req.session.destroy((err) => {
+      if (err) {
+        res.status(500).json({
+          success: false,
+          message: "Tizimdan chiqishda xatolik"
+        });
+      } else {
+        res.json({
+          success: true,
+          message: "Muvaffaqiyatli tizimdan chiqdingiz"
+        });
+      }
+    });
+  });
+
+  app.get("/api/auth/me", async (req, res) => {
+    const userId = (req.session as any)?.userId;
+    
+    if (!userId) {
+      return res.status(401).json({
+        success: false,
+        message: "Tizimga kirmagan"
+      });
+    }
+    
+    try {
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({
+          success: false,
+          message: "Foydalanuvchi topilmadi"
+        });
+      }
+      
+      res.json({
+        success: true,
+        user: {
+          id: user.id,
+          phoneNumber: user.phoneNumber,
+          fullName: user.fullName
+        }
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: "Server xatoligi"
+      });
+    }
+  });
+
   // Test database connection
   app.get("/api/test/db", async (req, res) => {
     try {
       const testUser = await storage.createUser({
-        username: `test_${Date.now()}`,
-        email: `test_${Date.now()}@example.com`,
-        password: "test_password"
+        phoneNumber: `+998${Date.now().toString().slice(-9)}`,
+        fullName: "Test User"
       });
       
       const retrievedUser = await storage.getUser(testUser.id);
@@ -80,7 +229,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // User management endpoints
   app.post("/api/users", async (req, res) => {
     try {
-      const userData = insertUserSchema.parse(req.body);
+      const userData = req.body;
       const user = await storage.createUser(userData);
       res.json({ success: true, data: user });
     } catch (error) {

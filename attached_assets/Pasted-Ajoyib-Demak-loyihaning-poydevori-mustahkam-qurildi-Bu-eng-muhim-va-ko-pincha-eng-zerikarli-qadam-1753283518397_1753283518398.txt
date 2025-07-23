@@ -1,0 +1,71 @@
+Ajoyib! Demak, loyihaning poydevori mustahkam qurildi. Bu eng muhim va ko'pincha eng zerikarli qadam edi. Endi bevosita foydalanuvchi ko'radigan va ishlatadigan qismlarni qurishni boshlaymiz.
+
+Sizga navbatdagi, 2-Topshiriqni taqdim etaman. Bu bosqichda biz foydalanuvchilarning saytga kirishi uchun zamin yaratamiz.
+
+2-TOPSHIRIQ (PROMPT)
+Bosqich: 1 - MVP Yadrosi (Avtentifikatsiya)
+Maqsad: Foydalanuvchilarning telefon raqami orqali ro'yxatdan o'tishi, saytga kirishi va tizimdan chiqishini to'liq ta'minlash.
+
+Bajarilishi Kerak Bo'lgan Vazifalar:
+
+Ma'lumotlar Bazasi Jadvalini Yaratish:
+
+Neon ma'lumotlar bazasida Users nomli jadval yaratilsin. Jadvalda quyidagi ustunlar bo'lishi shart:
+
+id (Noyob raqam, avtomatik o'suvchi, Boshlang'ich kalit - Primary Key)
+
+phone_number (Matn turi, Noyob - Unique)
+
+full_name (Matn turi, ixtiyoriy, boshida bo'sh bo'lishi mumkin)
+
+created_at (Sana va vaqt turi, yozuv yaratilgan vaqtni avtomatik saqlaydi)
+
+Ro'yxatdan O'tish/Kirish Sahifasini Yaratish:
+
+/login yoki /auth manzilida yangi sahifa yaratilsin.
+
+Bu sahifada telefon raqamini kiritish uchun maydon va "Kod olish" tugmasi bo'lsin.
+
+SMS Xizmatini Ulash:
+
+SMS yuborish uchun biror ishonchli servis (masalan, sms.to, Twilio yoki O'zbekistondagi mahalliy provayder) tanlansin.
+
+Ushbu servisdan olingan API kalitlari Replit Secrets bo'limiga xavfsiz saqlansin.
+
+"Kod olish" tugmasi bosilganda, backend kiritilgan raqamga tasdiqlash kodini (masalan, 6 xonali tasodifiy son) yuborishi va shu kodni vaqtinchalik (masalan, 5 daqiqaga) saqlab qolishi kerak.
+
+Kodni Tasdiqlash va Sessiya Yaratish:
+
+Foydalanuvchi SMS-kodni kiritishi uchun maydon paydo bo'lsin.
+
+Foydalanuvchi kodni kiritib "Kirish" tugmasini bosganda, backend kodning to'g'riligini tekshirsin.
+
+Agar kod to'g'ri bo'lsa:
+
+Agar bu raqam Users jadvalida mavjud bo'lmasa, yangi qator qo'shilsin.
+
+Foydalanuvchi uchun sessiya (session) yaratilsin (masalan, cookie yordamida) va u "tizimga kirgan" holatga o'tkazilsin.
+
+Chiqish (Logout) Funksiyasi:
+
+Saytning yuqori qismida (header) "Chiqish" tugmasi paydo bo'lsin (faqat tizimga kirgan foydalanuvchilar uchun).
+
+Bu tugma bosilganda foydalanuvchi sessiyasi tugatilib, u "mehmon" holatiga qaytarilishi kerak.
+
+"Bajarildi" Deb Hisoblash Uchun Kriteriylar:
+
+/login sahifasiga o'ta olaman.
+
+Telefon raqamimni kiritib, real SMS xabarni muvaffaqiyatli qabul qila olaman.
+
+To'g'ri kodni kiritganimda, meni bosh sahifaga yo'naltiradi va men tizimga kirgan hisoblanaman.
+
+Neon ma'lumotlar bazasidagi Users jadvalida mening telefon raqamim bilan yangi yozuv paydo bo'ladi.
+
+Saytning header qismidagi "Kirish" tugmasi o'rniga "Profil" yoki "Chiqish" tugmasi paydo bo'ladi.
+
+Noto'g'ri kod kiritganimda "Kod xato" degan xabar chiqadi.
+
+"Chiqish" tugmasini bosib, tizimdan muvaffaqiyatli chiqa olaman.
+
+Ushbu 2-Topshiriqni to'liq bajarib, barcha kriteriylar ishlashiga ishonch hosil qilganingizdan so'ng xabar bering. Shundan keyin mahsulotlarni ko'rsatishga, ya'ni 3-Topshiriqqa o'tamiz.

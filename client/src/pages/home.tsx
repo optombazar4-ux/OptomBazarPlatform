@@ -1,9 +1,11 @@
 import { useState, useRef } from "react";
+import { Link } from "wouter";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/hooks/useAuth";
 import { 
   CheckCircle, 
   Circle, 
@@ -16,7 +18,10 @@ import {
   AlertCircle,
   ExternalLink,
   Play,
-  Clock
+  Clock,
+  LogIn,
+  LogOut,
+  User
 } from "lucide-react";
 
 interface TestResult {
@@ -28,6 +33,7 @@ interface TestResult {
 
 export default function Home() {
   const { toast } = useToast();
+  const { user, isAuthenticated, logout, isLoggingOut } = useAuth();
   const [testResults, setTestResults] = useState<{
     database: TestResult | null;
     r2: TestResult | null;
@@ -160,9 +166,39 @@ export default function Home() {
               </div>
             </div>
             <div className="flex items-center space-x-4">
+              {/* Authentication Section */}
+              {isAuthenticated ? (
+                <div className="flex items-center gap-4">
+                  <div className="text-right">
+                    <p className="text-sm text-gray-600">Salom,</p>
+                    <p className="font-medium">{user?.fullName || user?.phoneNumber}</p>
+                  </div>
+                  <Button 
+                    variant="outline" 
+                    onClick={logout} 
+                    disabled={isLoggingOut}
+                    size="sm"
+                  >
+                    {isLoggingOut ? (
+                      <Clock className="w-4 h-4 mr-2" />
+                    ) : (
+                      <LogOut className="w-4 h-4 mr-2" />
+                    )}
+                    Chiqish
+                  </Button>
+                </div>
+              ) : (
+                <Link href="/login">
+                  <Button size="sm">
+                    <LogIn className="w-4 h-4 mr-2" />
+                    Tizimga kirish
+                  </Button>
+                </Link>
+              )}
+              
               <Badge variant="secondary" className="flex items-center space-x-1">
                 <Circle className="w-3 h-3" />
-                <span>1-Topshiriq</span>
+                <span>2-Topshiriq</span>
               </Badge>
             </div>
           </div>
@@ -191,8 +227,8 @@ export default function Home() {
         <div className="bg-gradient-to-br from-primary to-blue-600 rounded-2xl p-8 text-white mb-8">
           <div className="flex items-start justify-between">
             <div>
-              <h1 className="text-3xl font-bold mb-2">1-Topshiriq: Poydevor va Infratuzilma</h1>
-              <p className="text-blue-100 text-lg mb-4">Loyiha uchun barcha kerakli vositalar va infratuzilmani sozlab olish</p>
+              <h1 className="text-3xl font-bold mb-2">2-Topshiriq: Foydalanuvchi Autentifikatsiyasi</h1>
+              <p className="text-blue-100 text-lg mb-4">Telefon raqami orqali SMS tasdiqlash tizimini yaratish</p>
               <div className="flex items-center space-x-4">
                 <div className="flex items-center space-x-2">
                   <Clock className="w-4 h-4 text-blue-200" />
