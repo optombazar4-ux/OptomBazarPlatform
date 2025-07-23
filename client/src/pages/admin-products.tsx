@@ -4,7 +4,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogDescription } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -40,8 +40,8 @@ export default function AdminProducts() {
     descriptionRu: '',
     price: '',
     wholesalePrice: '',
-    categoryId: '',
-    brandId: ''
+    categoryId: 'none',
+    brandId: 'none'
   });
 
   // Redirect if not authenticated
@@ -97,8 +97,8 @@ export default function AdminProducts() {
           ...productData,
           price: parseFloat(productData.price),
           wholesalePrice: parseFloat(productData.wholesalePrice),
-          categoryId: productData.categoryId ? parseInt(productData.categoryId) : null,
-          brandId: productData.brandId ? parseInt(productData.brandId) : null,
+          categoryId: productData.categoryId && productData.categoryId !== 'none' ? parseInt(productData.categoryId) : null,
+          brandId: productData.brandId && productData.brandId !== 'none' ? parseInt(productData.brandId) : null,
         }),
       });
       
@@ -138,8 +138,8 @@ export default function AdminProducts() {
           ...productData,
           price: parseFloat(productData.price),
           wholesalePrice: parseFloat(productData.wholesalePrice),
-          categoryId: productData.categoryId ? parseInt(productData.categoryId) : null,
-          brandId: productData.brandId ? parseInt(productData.brandId) : null,
+          categoryId: productData.categoryId && productData.categoryId !== 'none' ? parseInt(productData.categoryId) : null,
+          brandId: productData.brandId && productData.brandId !== 'none' ? parseInt(productData.brandId) : null,
         }),
       });
       
@@ -205,8 +205,8 @@ export default function AdminProducts() {
       descriptionRu: '',
       price: '',
       wholesalePrice: '',
-      categoryId: '',
-      brandId: ''
+      categoryId: 'none',
+      brandId: 'none'
     });
   };
 
@@ -219,8 +219,8 @@ export default function AdminProducts() {
       descriptionRu: product.descriptionRu || '',
       price: product.price || '',
       wholesalePrice: product.wholesalePrice || '',
-      categoryId: product.categoryId?.toString() || '',
-      brandId: product.brandId?.toString() || ''
+      categoryId: product.categoryId ? product.categoryId.toString() : 'none',
+      brandId: product.brandId ? product.brandId.toString() : 'none'
     });
     setIsDialogOpen(true);
   };
@@ -273,6 +273,9 @@ export default function AdminProducts() {
                   <DialogTitle>
                     {editingProduct ? 'Mahsulotni Tahrirlash' : 'Yangi Mahsulot Qo\'shish'}
                   </DialogTitle>
+                  <DialogDescription>
+                    {editingProduct ? 'Mahsulot ma\'lumotlarini o\'zgartiring' : 'Yangi mahsulot qo\'shish uchun barcha maydonlarni to\'ldiring'}
+                  </DialogDescription>
                 </DialogHeader>
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="grid grid-cols-2 gap-4">
@@ -342,12 +345,12 @@ export default function AdminProducts() {
                   <div className="grid grid-cols-2 gap-4">
                     <div>
                       <Label htmlFor="categoryId">Kategoriya</Label>
-                      <Select value={formData.categoryId} onValueChange={(value) => setFormData({ ...formData, categoryId: value })}>
+                      <Select value={formData.categoryId} onValueChange={(value) => setFormData({ ...formData, categoryId: value === 'none' ? '' : value })}>
                         <SelectTrigger>
                           <SelectValue placeholder="Kategoriyani tanlang" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">Kategoriya yo'q</SelectItem>
+                          <SelectItem value="none">Kategoriya yo'q</SelectItem>
                           {categoriesData?.data?.map((category: any) => (
                             <SelectItem key={category.id} value={category.id.toString()}>
                               {category.nameUz}
@@ -358,12 +361,12 @@ export default function AdminProducts() {
                     </div>
                     <div>
                       <Label htmlFor="brandId">Brend</Label>
-                      <Select value={formData.brandId} onValueChange={(value) => setFormData({ ...formData, brandId: value })}>
+                      <Select value={formData.brandId} onValueChange={(value) => setFormData({ ...formData, brandId: value === 'none' ? '' : value })}>
                         <SelectTrigger>
                           <SelectValue placeholder="Brendni tanlang" />
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="">Brend yo'q</SelectItem>
+                          <SelectItem value="none">Brend yo'q</SelectItem>
                           {brandsData?.data?.map((brand: any) => (
                             <SelectItem key={brand.id} value={brand.id.toString()}>
                               {brand.name}
