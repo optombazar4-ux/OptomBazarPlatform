@@ -48,7 +48,7 @@ export const products = pgTable("products", {
   priceDona: numeric("price_dona", { precision: 10, scale: 2 }).notNull(),
   priceKorobka: numeric("price_korobka", { precision: 10, scale: 2 }).notNull(),
   quantityInKorobka: integer("quantity_in_korobka").notNull(),
-  sku: text("sku").notNull().unique(),
+  sku: text("sku").notNull(),
   categoryId: integer("category_id").references(() => categories.id),
   brandId: integer("brand_id").references(() => brands.id),
   createdAt: timestamp("created_at").defaultNow().notNull(),
@@ -59,6 +59,14 @@ export const productImages = pgTable("product_images", {
   productId: integer("product_id").references(() => products.id),
   imageUrl: text("image_url").notNull(),
   isMain: boolean("is_main").default(false).notNull(),
+});
+
+export const deliveryMethods = pgTable("delivery_methods", {
+  id: serial("id").primaryKey(),
+  nameUz: text("name_uz").notNull(),
+  nameRu: text("name_ru").notNull(),
+  price: numeric("price", { precision: 10, scale: 2 }).notNull(),
+  region: text("region").notNull(), // 'Toshkent', 'Viloyat', 'Olib ketish'
 });
 
 export const insertUserSchema = createInsertSchema(users).omit({
@@ -93,6 +101,10 @@ export const insertProductImageSchema = createInsertSchema(productImages).omit({
   id: true,
 });
 
+export const insertDeliveryMethodSchema = createInsertSchema(deliveryMethods).omit({
+  id: true,
+});
+
 export const phoneSchema = z.object({
   phoneNumber: z.string().min(9, "Telefon raqami kamida 9 raqamdan iborat bo'lishi kerak")
     .regex(/^\+998\d{9}$/, "Telefon raqami +998XXXXXXXXX formatida bo'lishi kerak"),
@@ -118,3 +130,5 @@ export type InsertProduct = z.infer<typeof insertProductSchema>;
 export type Product = typeof products.$inferSelect;
 export type InsertProductImage = z.infer<typeof insertProductImageSchema>;
 export type ProductImage = typeof productImages.$inferSelect;
+export type InsertDeliveryMethod = z.infer<typeof insertDeliveryMethodSchema>;
+export type DeliveryMethod = typeof deliveryMethods.$inferSelect;

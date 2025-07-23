@@ -270,9 +270,11 @@ export default function Cart() {
                       </div>
                     )}
 
-                    <Button className="w-full" size="lg">
-                      Buyurtmani rasmiylashtirish
-                    </Button>
+                    <Link href="/checkout">
+                      <Button className="w-full" size="lg">
+                        Buyurtmani rasmiylashtirish
+                      </Button>
+                    </Link>
                   </>
                 ) : (
                   <div className="text-center py-4">

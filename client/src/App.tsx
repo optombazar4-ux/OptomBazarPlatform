@@ -9,6 +9,7 @@ import Login from "@/pages/login";
 import Products from "@/pages/products";
 import ProductDetail from "@/pages/product-detail";
 import Cart from "./pages/cart";
+import Checkout from "@/pages/checkout";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/products" component={Products} />
       <Route path="/products/:id" component={ProductDetail} />
       <Route path="/cart" component={Cart} />
+      <Route path="/checkout" component={Checkout} />
       <Route component={NotFound} />
     </Switch>
   );

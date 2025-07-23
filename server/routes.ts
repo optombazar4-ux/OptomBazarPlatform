@@ -480,6 +480,49 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get delivery methods by region
+  app.get('/api/delivery-methods/:region?', async (req, res) => {
+    try {
+      const region = req.params.region;
+      
+      // Get all delivery methods
+      const allDeliveryMethods = await storage.getDeliveryMethods();
+      
+      if (!region) {
+        return res.json({
+          success: true,
+          data: allDeliveryMethods
+        });
+      }
+      
+      // Filter by region logic
+      let availableMethods = [];
+      
+      if (region === 'Toshkent') {
+        // Toshkent: city delivery + pickup
+        availableMethods = allDeliveryMethods.filter((method: any) => 
+          method.region === 'Toshkent' || method.region === 'Olib ketish'
+        );
+      } else {
+        // Other regions: regional delivery + pickup
+        availableMethods = allDeliveryMethods.filter((method: any) => 
+          method.region === 'Viloyat' || method.region === 'Olib ketish'
+        );
+      }
+      
+      res.json({
+        success: true,
+        data: availableMethods
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: 'Yetkazib berish usullarini olishda xatolik yuz berdi',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

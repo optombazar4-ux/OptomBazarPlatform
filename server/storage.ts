@@ -6,6 +6,7 @@ import {
   brands,
   products,
   productImages,
+  deliveryMethods,
   type User, 
   type InsertUser, 
   type File, 
@@ -15,7 +16,8 @@ import {
   type Category,
   type Brand,
   type Product,
-  type ProductImage
+  type ProductImage,
+  type DeliveryMethod
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, gt } from "drizzle-orm";
@@ -35,6 +37,9 @@ export interface IStorage {
   getProductById(id: number): Promise<(Product & { category: Category | null; brand: Brand | null; images: ProductImage[] }) | undefined>;
   getAllCategories(): Promise<Category[]>;
   getAllBrands(): Promise<Brand[]>;
+  
+  // Delivery methods
+  getDeliveryMethods(): Promise<DeliveryMethod[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -179,6 +184,10 @@ export class DatabaseStorage implements IStorage {
 
   async getAllBrands(): Promise<Brand[]> {
     return await db.select().from(brands);
+  }
+
+  async getDeliveryMethods(): Promise<DeliveryMethod[]> {
+    return await db.select().from(deliveryMethods);
   }
 }
 

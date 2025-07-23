@@ -1,0 +1,44 @@
+Tabriklayman! 4-topshiriq loyihaning eng qaltis va murakkab qismi edi. Uni uddalaganingiz – bu juda katta natija. Demak, saytimizning savdo mantig'i va "yuragi" ishlamoqda.
+
+Endi foydalanuvchi o'z savatini to'ldirib, yakuniy narxni ko'ra oladi. Navbatdagi qadam – bu ma'lumotlarni haqiqiy buyurtmaga aylantirish uchun kerakli axborotni yig'ish, ya'ni buyurtmani rasmiylashtirish jarayonini qurish.
+
+Ushbu bosqichda biz hali to'lovni amalga oshirmaymiz, faqat uning uchun barcha ma'lumotlarni tayyorlaymiz.
+
+---
+
+### **5-TOPSHIRIQ (PROMPT)**
+
+**Bosqich:** 2 - Savdo Mexanizmi (Buyurtmani rasmiylashtirish)
+**Maqsad:** Foydalanuvchidan buyurtmani yetkazib berish uchun zarur bo'lgan barcha ma'lumotlarni (ism, telefon, manzil) yig'ib oladigan va yetkazib berish usulini tanlash imkonini beradigan qulay va bosqichma-bosqich jarayonni yaratish.
+
+**Bajarilishi Kerak Bo'lgan Vazifalar:**
+1.  **"Checkout" Sahifasiga O'tish:**
+    * Savat sahifasidagi (`/cart`) "Buyurtma berish" tugmasi ishga tushirilsin. Bosilganda, foydalanuvchini yangi `/checkout` sahifasiga olib o'tsin.
+    * Agar savat bo'sh bo'lsa, bu sahifaga o'tishga ruxsat berilmasligi kerak.
+2.  **Ma'lumotlar Bazasini Tayyorlash:**
+    * **Neon** ma'lumotlar bazasida `DeliveryMethods` nomli yangi jadval yaratilsin. Ustunlar: `id`, `name_uz`, `name_ru`, `price` (son turi), `region` (matn, masalan 'Toshkent', 'Viloyat', 'Olib ketish').
+    * Bu jadvalga uchta yozuv qo'lda kiritilsin: 1. Toshkent shahri ichida yetkazish (narxi bilan). 2. Viloyatlarga yetkazish (narxi bilan). 3. O'zi olib ketish (narxi: 0).
+3.  **1-Qadam: Aloqa Ma'lumotlari:**
+    * `/checkout` sahifasining birinchi qadamida foydalanuvchidan ism va telefon raqamini kiritish so'ralsin.
+    * Agar foydalanuvchi tizimga kirgan bo'lsa, bu maydonlar uning profilidagi ma'lumotlar bilan avtomatik to'ldirilsin, lekin ularni aynan shu buyurtma uchun o'zgartirish imkoniyati qoldirilsin.
+4.  **2-Qadam: Yetkazib Berish Manzili:**
+    * Keyingi qadamda foydalanuvchi to'liq manzilni kiritishi uchun forma yaratilsin. Maydonlar: Viloyat (tanlanadi), Tuman/Shahar, Ko'cha va uy raqami, qo'shimcha izoh (masalan, "mo'ljal: ...").
+5.  **3-Qadam: Yetkazib Berish Usulini Tanlash:**
+    * Foydalanuvchi oldingi qadamda viloyatni tanlaganidan so'ng, tizim backend'ga so'rov yuborib, o'sha hudud uchun mavjud bo'lgan yetkazib berish usullarini (`DeliveryMethods` jadvalidan) narxlari bilan birga olib kelib ko'rsatishi kerak.
+    * Masalan, "Toshkent" tanlansa, "Toshkent ichida yetkazish" va "O'zi olib ketish" variantlari chiqsin. "Samarqand" tanlansa, "Viloyatlarga yetkazish" va "O'zi olib ketish" variantlari chiqsin.
+    * Foydalanuvchi ushbu variantlardan birini tanlashi kerak.
+6.  **Buyurtma Xulosasi (Order Summary) Bloki:**
+    * Checkout sahifasining yon panelida yoki eng oxirida buyurtmaning xulosasi doim ko'rinib turishi kerak.
+    * Unda quyidagilar aks etishi lozim: Mahsulotlar jami summasi, Yetkazib berish narxi (foydalanuvchi tanlagan usulga qarab dinamik qo'shiladi) va **Jami to'lov summasi**.
+
+**"Bajarildi" Deb Hisoblash Uchun Kriteriylar:**
+* Savat sahifasidan `/checkout` sahifasiga muvaffaqiyatli o'ta olaman.
+* Tizimga kirgan bo'lsam, ism va telefon raqamim avtomatik to'ldirilgan.
+* Manzil kiritish formasida "Toshkent" viloyatini tanlaganimda, menga faqat Toshkent uchun tegishli yetkazib berish usullari ko'rsatilmoqda.
+* Yetkazib berish usulini tanlaganimda, "Buyurtma xulosasi" blokidagi "Yetkazib berish narxi" va "Jami to'lov summasi" bir zumda to'g'ri yangilanmoqda.
+* Barcha ma'lumotlarni kiritib bo'lganimdan so'ng, "To'lovga o'tish" degan yakuniy tugma ko'rinib turibdi (u hali ishlamasa ham).
+* Kiritilgan barcha ma'lumotlar (ism, manzil, tanlangan yetkazib berish usuli) to'lovga o'tish uchun tayyor holatda saqlanmoqda.
+
+---
+
+Bu bosqichdan so'ng bizda deyarli tayyor buyurtma bo'ladi. Keyingi va yakuniy qadam – bu to'lovni amalga oshirish va buyurtmani ma'lumotlar bazasiga saqlash bo'ladi (**6-Topshiriq**).
