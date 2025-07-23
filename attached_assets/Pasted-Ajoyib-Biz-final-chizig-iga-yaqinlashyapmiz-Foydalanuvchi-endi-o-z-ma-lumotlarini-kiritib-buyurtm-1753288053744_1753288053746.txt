@@ -1,0 +1,48 @@
+Ajoyib! Biz final chizig'iga yaqinlashyapmiz. Foydalanuvchi endi o'z ma'lumotlarini kiritib, buyurtma uchun hamma narsani tayyorlab qo'ya oladi.
+
+Endi barcha yig'ilgan ma'lumotlarni haqiqiy, to'langan buyurtmaga aylantiradigan yakuniy va eng muhim qadamga o'tamiz. Bu bosqichda biz to'lov tizimini ulaymiz va buyurtmani ma'lumotlar bazasiga saqlaymiz.
+
+---
+
+### **6-TOPSHIRIQ (PROMPT)**
+
+**Bosqich:** 2 - Savdo Mexanizmi (To'lov va Buyurtmani Yakunlash)
+**Maqsad:** Foydalanuvchiga onlayn to'lov qilish imkoniyatini berish va muvaffaqiyatli to'lovdan so'ng barcha ma'lumotlarni yagona buyurtma sifatida ma'lumotlar bazasida saqlash.
+
+**Bajarilishi Kerak Bo'lgan Vazifalar:**
+1.  **Ma'lumotlar Bazasi Jadvallarini Kengaytirish:**
+    * **Neon** ma'lumotlar bazasida quyidagi yangi jadvallar yaratilsin:
+    * `Orders` jadvali. Ustunlar:
+        * `id` (Noyob raqam), `user_id` (`Users` jadvaliga havola, mehmonlar uchun bo'sh bo'lishi mumkin), `total_amount` (mahsulotlar summasi), `delivery_cost` (yetkazib berish narxi), `grand_total` (yakuniy summa), `status` (matn, masalan 'pending_payment', 'processing', 'completed'), `delivery_address` (JSON yoki matn turi), `contact_info` (JSON yoki matn turi), `payment_method` (matn), `created_at`.
+    * `OrderItems` jadvali. Ustunlar:
+        * `id`, `order_id` (`Orders` jadvaliga havola), `product_id` (`Products` jadvaliga havola), `quantity` (soni), `price_per_item` (mahsulot aynan sotilgan paytdagi narxi), `total_price_for_line` (qatorning umumiy summasi). **Bu kelajakda narxlar o'zgarganda ham eski buyurtmalar to'g'ri ko'rinishi uchun juda muhim!**
+2.  **To'lov Tizimini Integratsiya Qilish:**
+    * Boshlanishiga faqat **BITTA** to'lov tizimini (masalan, **Click** yoki **Payme**) tanlab, uning texnik hujjatlari (API dokumentatsiyasi) o'rganilsin.
+    * Tanlangan to'lov tizimidan olingan `merchant_id`, `service_id`, `secret_key` kabi kalitlar **Replit Secrets** bo'limiga xavfsiz saqlansin.
+3.  **To'lov Jarayonini Qurish:**
+    * Foydalanuvchi `/checkout` sahifasida "To'lovga o'tish" tugmasini bosganda, quyidagi amallar bajarilishi kerak:
+        a. Avval `Orders` jadvalida **`status='pending_payment'`** (to'lovni kutmoqda) bo'lgan yangi buyurtma yaratilsin.
+        b. Savatdagi barcha mahsulotlar `OrderItems` jadvaliga shu yangi buyurtma `id`si bilan saqlansin.
+        c. Shu yangi `order_id` va `grand_total` summasi bilan tanlangan to'lov tizimining (Click/Payme) API'siga to'lov yaratish uchun so'rov yuborilsin.
+        d. To'lov tizimi qaytargan maxsus havola (URL)ga foydalanuvchi avtomatik tarzda yo'naltirilsin (redirect).
+4.  **To'lov Javobini Qabul Qilish (Callback/Webhook):**
+    * To'lov tizimi to'lov muvaffaqiyatli bo'lgani haqida sizning saytingizga maxsus "callback" URL orqali xabar yuboradi (masalan, `/api/payment-callback`).
+    * Ushbu endpoint yaratilishi va xavfsizligi ta'minlanishi shart. U to'lov tizimidan kelgan so'rovning haqiqiyligini (odatda maxfiy kalit orqali) tekshirishi kerak.
+    * Agar to'lov tasdiqlansa, o'sha buyurtmaning statusi ma'lumotlar bazasida `'pending_payment'`dan `'processing'`ga (qayta ishlanmoqda) o'zgartirilishi lozim.
+5.  **Buyurtma Muvaffaqiyatli Bajarilgani Sahifasi:**
+    * Foydalanuvchi to'lovni amalga oshirib bo'lgach, to'lov tizimi uni saytingizdagi maxsus sahifaga (masalan, `/order-success/[orderId]`) qaytaradi.
+    * Bu sahifada "Rahmat, buyurtmangiz qabul qilindi!", buyurtma raqami va qisqacha ma'lumot ko'rsatilishi kerak.
+6.  **Savatni Tozalash:**
+    * Muvaffaqiyatli buyurtmadan so'ng foydalanuvchining savati avtomatik tarzda tozalanib qo'yilishi kerak.
+
+**"Bajarildi" Deb Hisoblash Uchun Kriteriylar:**
+* `Orders` va `OrderItems` jadvallari ma'lumotlar bazasida to'g'ri yaratilgan.
+* "To'lovga o'tish" tugmasini bosganimda, `Orders` jadvalida `status='pending_payment'` bo'lgan yangi yozuv paydo bo'ladi.
+* Men avtomatik ravishda Click (yoki Payme)ning haqiqiy to'lov sahifasiga yo'naltirilaman.
+* To'lovni muvaffaqiyatli amalga oshirganimdan so'ng, ma'lumotlar bazasidagi buyurtmamning statusi avtomatik tarzda `'processing'`ga o'zgaradi.
+* Meni `optombazar.uz` saytidagi buyurtmam muvaffaqiyatli ekanligi haqidagi sahifaga qaytarib olib keladi.
+* Muvaffaqiyatli buyurtmadan so'ng mening savatim bo'shaydi.
+
+---
+
+Ushbu vazifa yakunlangach, bizda to'liq ishlaydigan, boshidan oxirigacha tranzaksiya qila oladigan onlayn do'kon bo'ladi. Bu MVP'ning eng asosiy qismi tugadi degani. Shundan so'ng biz saytni boshqarish uchun **7-Topshiriq (Admin Paneli)**'ni yaratishga o'tamiz.

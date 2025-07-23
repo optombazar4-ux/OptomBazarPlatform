@@ -7,6 +7,8 @@ import {
   products,
   productImages,
   deliveryMethods,
+  orders,
+  orderItems,
   type User, 
   type InsertUser, 
   type File, 
@@ -17,7 +19,11 @@ import {
   type Brand,
   type Product,
   type ProductImage,
-  type DeliveryMethod
+  type DeliveryMethod,
+  type Order,
+  type InsertOrder,
+  type OrderItem,
+  type InsertOrderItem
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, gt } from "drizzle-orm";
@@ -40,6 +46,12 @@ export interface IStorage {
   
   // Delivery methods
   getDeliveryMethods(): Promise<DeliveryMethod[]>;
+  
+  // Order methods
+  createOrder(insertOrder: InsertOrder): Promise<Order>;
+  createOrderItem(insertOrderItem: InsertOrderItem): Promise<OrderItem>;
+  updateOrderStatus(orderId: number, status: string): Promise<void>;
+  getOrderById(orderId: number): Promise<Order | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -188,6 +200,34 @@ export class DatabaseStorage implements IStorage {
 
   async getDeliveryMethods(): Promise<DeliveryMethod[]> {
     return await db.select().from(deliveryMethods);
+  }
+
+  async createOrder(insertOrder: InsertOrder): Promise<Order> {
+    const [order] = await db
+      .insert(orders)
+      .values(insertOrder)
+      .returning();
+    return order;
+  }
+
+  async createOrderItem(insertOrderItem: InsertOrderItem): Promise<OrderItem> {
+    const [orderItem] = await db
+      .insert(orderItems)
+      .values(insertOrderItem)
+      .returning();
+    return orderItem;
+  }
+
+  async updateOrderStatus(orderId: number, status: string): Promise<void> {
+    await db
+      .update(orders)
+      .set({ status })
+      .where(eq(orders.id, orderId));
+  }
+
+  async getOrderById(orderId: number): Promise<Order | undefined> {
+    const [order] = await db.select().from(orders).where(eq(orders.id, orderId));
+    return order || undefined;
   }
 }
 

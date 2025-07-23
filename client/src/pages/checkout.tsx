@@ -17,6 +17,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryClient } from "@/lib/queryClient";
 import { apiRequest } from "@/lib/queryClient";
 import { Separator } from "@/components/ui/separator";
+import { Loader2 } from "lucide-react";
 import Header from "@/components/Header";
 
 // Checkout form schema
@@ -76,7 +77,7 @@ const uzbekRegions = [
 
 export default function Checkout() {
   const [, setLocation] = useLocation();
-  const { items: cartItems, calculation: cartCalculation } = useCart();
+  const { items: cartItems, calculation: cartCalculation, clearCart } = useCart();
   const { toast } = useToast();
   const [step, setStep] = useState(1);
   const [selectedDeliveryMethod, setSelectedDeliveryMethod] = useState<DeliveryMethod | null>(null);
@@ -131,12 +132,58 @@ export default function Checkout() {
     form.setValue("deliveryMethodId", value);
   };
 
+  // Create order mutation
+  const createOrderMutation = useMutation({
+    mutationFn: async (orderData: any) => {
+      return apiRequest('/api/orders', {
+        method: 'POST',
+        body: JSON.stringify(orderData),
+      });
+    },
+    onSuccess: (data) => {
+      clearCart();
+      toast({
+        title: "Buyurtma qabul qilindi!",
+        description: `Buyurtma raqami: ${data.data.orderNumber}`,
+      });
+      setLocation(`/order-success/${data.data.orderId}`);
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Xatolik",
+        description: error.message || "Buyurtma yaratishda xatolik yuz berdi",
+        variant: "destructive",
+      });
+    },
+  });
+
   const onSubmit = (data: CheckoutFormData) => {
-    // For now, just show that checkout is ready
-    toast({
-      title: "Buyurtma tayyor!",
-      description: "Barcha ma'lumotlar to'g'ri kiritildi. To'lovga o'tish tugmasi paydo bo'ldi.",
-    });
+    if (!cartCalculation || !selectedDeliveryMethod) {
+      toast({
+        title: "Xatolik",
+        description: "Yetkazib berish usulini tanlang",
+        variant: "destructive",
+      });
+      return;
+    }
+
+    const orderData = {
+      cartItems,
+      cartCalculation,
+      deliveryMethod: selectedDeliveryMethod,
+      contactInfo: {
+        fullName: data.fullName,
+        phoneNumber: data.phoneNumber,
+      },
+      deliveryAddress: {
+        region: data.region,
+        district: data.district,
+        address: data.address,
+        additionalInfo: data.additionalInfo,
+      },
+    };
+
+    createOrderMutation.mutate(orderData);
   };
 
   if (cartItems.length === 0) {
@@ -328,8 +375,20 @@ export default function Checkout() {
                         
                         {/* Final Submit Button */}
                         {form.watch("deliveryMethodId") && (
-                          <Button type="submit" className="w-full" size="lg">
-                            To'lovga o'tish
+                          <Button 
+                            type="submit" 
+                            className="w-full" 
+                            size="lg"
+                            disabled={createOrderMutation.isPending}
+                          >
+                            {createOrderMutation.isPending ? (
+                              <>
+                                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                                Buyurtma yaratilmoqda...
+                              </>
+                            ) : (
+                              "Buyurtma berish"
+                            )}
                           </Button>
                         )}
                       </div>

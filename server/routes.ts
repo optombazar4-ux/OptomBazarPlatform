@@ -523,6 +523,98 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Create order endpoint
+  app.post('/api/orders', async (req, res) => {
+    try {
+      const {
+        cartItems,
+        cartCalculation,
+        deliveryMethod,
+        contactInfo,
+        deliveryAddress
+      } = req.body;
+
+      if (!cartItems || !cartCalculation || !deliveryMethod || !contactInfo || !deliveryAddress) {
+        return res.status(400).json({
+          success: false,
+          message: 'Buyurtma ma\'lumotlari to\'liq emas'
+        });
+      }
+
+      // Create order
+      const orderData = {
+        userId: null, // Guest order for now
+        totalAmount: cartCalculation.total.toString(),
+        deliveryCost: deliveryMethod.price.toString(),
+        grandTotal: (parseFloat(cartCalculation.total.toString()) + parseFloat(deliveryMethod.price)).toString(),
+        status: 'completed', // Since no payment system, mark as completed
+        deliveryAddress: JSON.stringify(deliveryAddress),
+        contactInfo: JSON.stringify(contactInfo),
+        paymentMethod: 'naqd', // Cash payment
+      };
+
+      const order = await storage.createOrder(orderData);
+
+      // Create order items
+      for (const item of cartItems) {
+        const calculation = cartCalculation.items.find((calc: any) => calc.productId === item.productId);
+        if (calculation) {
+          await storage.createOrderItem({
+            orderId: order.id,
+            productId: item.productId,
+            quantity: item.quantity,
+            pricePerItem: calculation.unitPrice.toString(),
+            totalPriceForLine: calculation.finalPrice.toString(),
+          });
+        }
+      }
+
+      res.json({
+        success: true,
+        message: 'Buyurtma muvaffaqiyatli yaratildi',
+        data: {
+          orderId: order.id,
+          orderNumber: `ORD-${order.id.toString().padStart(6, '0')}`,
+          grandTotal: order.grandTotal
+        }
+      });
+
+    } catch (error) {
+      console.error('Create order error:', error);
+      res.status(500).json({
+        success: false,
+        message: 'Buyurtma yaratishda xatolik yuz berdi',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Get order by ID
+  app.get('/api/orders/:id', async (req, res) => {
+    try {
+      const orderId = parseInt(req.params.id);
+      const order = await storage.getOrderById(orderId);
+
+      if (!order) {
+        return res.status(404).json({
+          success: false,
+          message: 'Buyurtma topilmadi'
+        });
+      }
+
+      res.json({
+        success: true,
+        data: order
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: 'Buyurtmani olishda xatolik yuz berdi',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }
