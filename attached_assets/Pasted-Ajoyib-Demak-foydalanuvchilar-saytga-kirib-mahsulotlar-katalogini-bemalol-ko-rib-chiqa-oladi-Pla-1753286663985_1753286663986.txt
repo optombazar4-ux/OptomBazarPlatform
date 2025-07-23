@@ -1,0 +1,41 @@
+Ajoyib! Demak, foydalanuvchilar saytga kirib, mahsulotlar katalogini bemalol ko'rib chiqa oladi. Platformaning "vitrina" qismi tayyor.
+
+Endi loyihaning "yuragi" bo'lgan qismga – savdo mexanizmini yaratishga o'tamiz. Bu bosqichda saytimiz shunchaki vitrina emas, haqiqiy do'konga aylanishni boshlaydi.
+
+Bu eng murakkab va mas'uliyatli vazifalardan biri, shuning uchun har bir detalga e'tiborli bo'lish muhim.
+
+---
+
+### **4-TOPSHIRIQ (PROMPT)**
+
+**Bosqich:** 2 - Savdo Mexanizmi (Savat va "Aqlli" Narxlash)
+**Maqsad:** Foydalanuvchi mahsulotlarni savatga qo'shishi, ularning sonini o'zgartirishi va miqdorga bog'liq "aqlli" narx hisob-kitobini real vaqtda ko'ra olishini ta'minlash.
+
+**Bajarilishi Kerak Bo'lgan Vazifalar:**
+1.  **"Savatga Qo'shish" Funktsionalini Yaratish:**
+    * Mahsulot sahifasidagi "Savatga qo'shish" tugmasini ishga tushirish. Tugma bosilganda, tanlangan miqdordagi mahsulot foydalanuvchi savatiga qo'shilishi kerak.
+2.  **Savat Holatini Boshqarish (Client-Side State Management):**
+    * Foydalanuvchi savatining holatini saqlash uchun qulay vosita (masalan, React Context yoki Zustand) ishlatilsin. Foydalanuvchi boshqa sahifalarga o'tganda yoki sahifani yangilaganda (`refresh`) savatdagi mahsulotlar yo'qolib qolmasligi shart (buning uchun `localStorage`'dan foydalanish mumkin).
+    * Saytning yuqori qismidagi (header) savat ikonkasi yonida mahsulotlarning umumiy soni ko'rinib tursin va har safar savat o'zgarganda yangilansin.
+3.  **Savat Sahifasini Yaratish (`/cart`):**
+    * Savatdagi barcha mahsulotlar ro'yxati, ularning rasmi, nomi, sonini `+` va `-` orqali o'zgartirish imkoniyati va har bir mahsulot qatorining umumiy narxi ko'rsatilgan sahifa yaratilsin.
+4.  **Backend'da Narxlash Mantig'ini Yaratish (Eng Muhim Qism):**
+    * `/api/calculate-cart` nomli yangi **POST** so'rovi uchun API endpoint'i yaratilsin.
+    * Bu endpoint frontend'dan `[{productId: 1, quantity: 15}, {productId: 2, quantity: 5}]` kabi formatdagi mahsulotlar ro'yxatini qabul qiladi.
+    * Ushbu endpoint ichida har bir mahsulot uchun ma'lumotlar bazasidan uning `price_dona`, `price_korobka`, `quantity_in_korobka` kabi ma'lumotlarini olib, yakuniy narxni hisoblaydigan "aqlli" logika qurilishi kerak. (Ya'ni, karobkalar soni * korobka narxi + qolgan donalar soni * dona narxi).
+    * Endpoint frontend'ga har bir mahsulotning yakuniy hisoblangan narxini, chegirma miqdorini va savatning jami summasini o'z ichiga olgan JSON obyektini qaytarishi lozim. **Barcha narx hisob-kitoblari xavfsizlik uchun faqat backend'da amalga oshirilishi shart!**
+5.  **Frontend va Backend Integratsiyasi:**
+    * Savat sahifasidagi mahsulot soni o'zgarganda (masalan, `+` yoki `-` bosilganda), frontend avtomatik tarzda `/api/calculate-cart` endpoint'iga so'rov yuborib, yangilangan narxlarni olib, ekranda darhol ko'rsatishi kerak.
+
+**"Bajarildi" Deb Hisoblash Uchun Kriteriylar:**
+* Mahsulot sahifasidan "Savatga qo'shish" tugmasini bosib, savatga mahsulot qo'sha olaman.
+* Savat ikonkasi yonidagi raqam avtomatik yangilanadi.
+* `/cart` sahifasida savatdagi barcha mahsulotlar va ularning joriy narxlari ko'rinib turibdi.
+* Savatdagi biror mahsulot sonini **11** dan **12** ga o'zgartirganimda, o'sha mahsulot qatoridagi narx birdaniga **12 dona** uchun hisoblangan **ulgurji (karobka) narxiga** o'zgaradi.
+* Narx o'zgarganda, "Siz 1 ta karobka uchun chegirmaga ega bo'ldingiz!" kabi tushunarli xabar paydo bo'ladi.
+* Savatning umumiy summasi faqat serverdan kelgan javob asosida to'g'ri hisoblanadi.
+* Sahifani yangilaganimda (F5 bosganimda) ham savatdagi mahsulotlar saqlanib qoladi.
+
+---
+
+Bu eng murakkab vazifalardan biri. Uni muvaffaqiyatli bajarganingizdan so'ng, biz deyarli tayyor biznes-vosita yaratgan bo'lamiz. Shundan keyin **5-Topshiriq (Buyurtmani Rasmiylashtirish)**'ga o'tishimiz mumkin bo'ladi. Omad!

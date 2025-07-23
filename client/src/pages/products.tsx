@@ -5,6 +5,8 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
+import Header from "@/components/Header";
+import { useCart } from "@/hooks/useCart";
 import { 
   ShoppingCart, 
   Eye, 
@@ -58,6 +60,7 @@ export default function Products() {
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const { toast } = useToast();
+  const { addToCart } = useCart();
 
   const { data: categoriesData, isLoading: categoriesLoading } = useQuery({
     queryKey: ['/api/categories'],
@@ -128,6 +131,7 @@ export default function Products() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Header />
       {/* Header */}
       <div className="bg-white border-b border-gray-200">
         <div className="container mx-auto py-6">
@@ -287,7 +291,19 @@ export default function Products() {
                                 Batafsil
                               </Button>
                             </Link>
-                            <Button className="flex-1">
+                            <Button 
+                              className="flex-1"
+                              onClick={() => {
+                                const mainImage = getMainImage(product);
+                                addToCart(product.id, 1, {
+                                  productName: product.nameUz,
+                                  productImage: mainImage,
+                                  priceDona: product.priceDona,
+                                  priceKorobka: product.priceKorobka,
+                                  quantityInKorobka: product.quantityInKorobka
+                                });
+                              }}
+                            >
                               <ShoppingCart className="w-4 h-4 mr-2" />
                               Savat
                             </Button>

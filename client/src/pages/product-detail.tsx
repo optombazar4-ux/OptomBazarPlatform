@@ -6,6 +6,8 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
+import Header from "@/components/Header";
+import { useCart } from "@/hooks/useCart";
 import { 
   ShoppingCart, 
   ArrowLeft, 
@@ -58,6 +60,7 @@ export default function ProductDetail() {
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const { toast } = useToast();
+  const { addToCart } = useCart();
 
   const { data: productData, isLoading, error } = useQuery({
     queryKey: ['/api/products', productId],
@@ -140,6 +143,7 @@ export default function ProductDetail() {
 
   return (
     <div className="min-h-screen bg-gray-50">
+      <Header />
       {/* Breadcrumb */}
       <div className="bg-white border-b border-gray-200">
         <div className="container mx-auto py-4">
@@ -322,10 +326,14 @@ export default function ProductDetail() {
                 size="lg" 
                 className="w-full bg-green-600 hover:bg-green-700"
                 onClick={() => {
-                  const totalPrice = parseFloat(product.priceDona) * quantity;
-                  toast({
-                    title: "Savatga qo'shildi! ✓",
-                    description: `${quantity} dona ${product.nameUz} savatga qo'shildi. Jami: ${formatPrice(totalPrice.toString())}`,
+                  const mainImage = product.images?.find(img => img.isMain)?.imageUrl || product.images?.[0]?.imageUrl;
+                  
+                  addToCart(product.id, quantity, {
+                    productName: product.nameUz,
+                    productImage: mainImage,
+                    priceDona: product.priceDona,
+                    priceKorobka: product.priceKorobka,
+                    quantityInKorobka: product.quantityInKorobka
                   });
                 }}
               >

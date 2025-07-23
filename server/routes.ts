@@ -226,6 +226,102 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Calculate cart prices
+  app.post('/api/calculate-cart', async (req, res) => {
+    try {
+      const cartItems = req.body;
+      
+      if (!Array.isArray(cartItems)) {
+        return res.status(400).json({ 
+          success: false, 
+          message: 'Savat ma\'lumotlari noto\'g\'ri formatda' 
+        });
+      }
+
+      const calculations = [];
+      let subtotal = 0;
+      let totalSavings = 0;
+
+      for (const item of cartItems) {
+        const { productId, quantity } = item;
+        
+        if (!productId || !quantity || quantity <= 0) {
+          continue;
+        }
+
+        // Get product details from database
+        const product = await storage.getProductById(productId);
+        if (!product) {
+          continue;
+        }
+
+        const priceDona = parseFloat(product.priceDona);
+        const priceKorobka = parseFloat(product.priceKorobka);
+        const quantityInKorobka = product.quantityInKorobka;
+
+        // Calculate optimal pricing
+        const boxCount = Math.floor(quantity / quantityInKorobka);
+        const remainingItems = quantity % quantityInKorobka;
+        
+        // Calculate final price
+        const boxPrice = boxCount * priceKorobka;
+        const remainingPrice = remainingItems * priceDona;
+        const finalPrice = boxPrice + remainingPrice;
+        
+        // Calculate if buying all individually vs mixed
+        const allIndividualPrice = quantity * priceDona;
+        const savings = allIndividualPrice - finalPrice;
+        
+        // Determine if this is wholesale pricing
+        const isWholesale = boxCount > 0;
+        
+        let message = '';
+        if (isWholesale) {
+          if (boxCount === 1) {
+            message = `Siz 1 ta korobka uchun chegirmaga ega bo'ldingiz!`;
+          } else {
+            message = `Siz ${boxCount} ta korobka uchun chegirmaga ega bo'ldingiz!`;
+          }
+        }
+
+        const calculation = {
+          productId,
+          quantity,
+          finalPrice: Math.round(finalPrice),
+          savings: Math.round(savings),
+          isWholesale,
+          boxCount,
+          remainingItems,
+          unitPrice: priceDona,
+          message
+        };
+
+        calculations.push(calculation);
+        subtotal += allIndividualPrice;
+        totalSavings += savings;
+      }
+
+      const total = subtotal - totalSavings;
+
+      res.json({
+        success: true,
+        data: {
+          items: calculations,
+          subtotal: Math.round(subtotal),
+          totalSavings: Math.round(totalSavings),
+          total: Math.round(total)
+        }
+      });
+
+    } catch (error) {
+      console.error('Calculate cart error:', error);
+      res.status(500).json({ 
+        success: false, 
+        message: 'Savat hisobida xatolik yuz berdi' 
+      });
+    }
+  });
+
   // Product endpoints
   app.get("/api/products", async (req, res) => {
     try {
