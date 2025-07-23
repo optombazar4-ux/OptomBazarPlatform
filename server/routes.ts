@@ -660,6 +660,121 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin authentication middleware
+  const adminAuth = (req: any, res: any, next: any) => {
+    const adminPassword = process.env.ADMIN_PASSWORD;
+    const providedPassword = req.headers.authorization?.replace('Bearer ', '');
+    
+    if (!adminPassword || providedPassword !== adminPassword) {
+      return res.status(401).json({
+        success: false,
+        message: 'Admin autentifikatsiyasi talab qilinadi'
+      });
+    }
+    next();
+  };
+
+  // Admin login
+  app.post('/api/admin/login', async (req, res) => {
+    try {
+      const { password } = req.body;
+      const adminPassword = process.env.ADMIN_PASSWORD;
+      
+      if (!adminPassword || password !== adminPassword) {
+        return res.status(401).json({
+          success: false,
+          message: 'Noto\'g\'ri parol'
+        });
+      }
+      
+      res.json({
+        success: true,
+        message: 'Muvaffaqiyatli kirdingiz',
+        token: adminPassword // Using password as token for simplicity
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: 'Login xatoligi',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Admin routes
+  app.get('/api/admin/orders', adminAuth, async (req, res) => {
+    try {
+      const orders = await storage.getAllOrders();
+      res.json({
+        success: true,
+        data: orders
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: 'Buyurtmalarni olishda xatolik',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  app.get('/api/admin/orders/:id', adminAuth, async (req, res) => {
+    try {
+      const orderId = parseInt(req.params.id);
+      const order = await storage.getOrderById(orderId);
+      
+      if (!order) {
+        return res.status(404).json({
+          success: false,
+          message: 'Buyurtma topilmadi'
+        });
+      }
+
+      const orderItems = await storage.getOrderItems(orderId);
+      
+      res.json({
+        success: true,
+        data: {
+          ...order,
+          items: orderItems
+        }
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: 'Buyurtma tafsilotlarini olishda xatolik',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  app.patch('/api/admin/orders/:id/status', adminAuth, async (req, res) => {
+    try {
+      const orderId = parseInt(req.params.id);
+      const { status } = req.body;
+      
+      if (!['pending_payment', 'processing', 'completed', 'cancelled'].includes(status)) {
+        return res.status(400).json({
+          success: false,
+          message: 'Noto\'g\'ri status qiymati'
+        });
+      }
+      
+      await storage.updateOrderStatus(orderId, status);
+      
+      res.json({
+        success: true,
+        message: 'Buyurtma statusi yangilandi'
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: 'Status yangilashda xatolik',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

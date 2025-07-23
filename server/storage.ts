@@ -26,7 +26,7 @@ import {
   type InsertOrderItem
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, and, gt } from "drizzle-orm";
+import { eq, and, gt, desc } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: number): Promise<User | undefined>;
@@ -52,6 +52,8 @@ export interface IStorage {
   createOrderItem(insertOrderItem: InsertOrderItem): Promise<OrderItem>;
   updateOrderStatus(orderId: number, status: string): Promise<void>;
   getOrderById(orderId: number): Promise<Order | undefined>;
+  getAllOrders(): Promise<Order[]>;
+  getOrderItems(orderId: number): Promise<(OrderItem & { product: Product })[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -228,6 +230,26 @@ export class DatabaseStorage implements IStorage {
   async getOrderById(orderId: number): Promise<Order | undefined> {
     const [order] = await db.select().from(orders).where(eq(orders.id, orderId));
     return order || undefined;
+  }
+
+  async getAllOrders(): Promise<Order[]> {
+    return await db.select().from(orders).orderBy(desc(orders.createdAt));
+  }
+
+  async getOrderItems(orderId: number): Promise<(OrderItem & { product: Product })[]> {
+    return await db
+      .select({
+        id: orderItems.id,
+        orderId: orderItems.orderId,
+        productId: orderItems.productId,
+        quantity: orderItems.quantity,
+        pricePerItem: orderItems.pricePerItem,
+        totalPriceForLine: orderItems.totalPriceForLine,
+        product: products
+      })
+      .from(orderItems)
+      .innerJoin(products, eq(orderItems.productId, products.id))
+      .where(eq(orderItems.orderId, orderId));
   }
 }
 

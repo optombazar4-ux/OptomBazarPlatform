@@ -11,6 +11,9 @@ import ProductDetail from "@/pages/product-detail";
 import Cart from "./pages/cart";
 import Checkout from "@/pages/checkout";
 import OrderSuccess from "@/pages/order-success";
+import AdminLogin from "@/pages/admin-login";
+import AdminOrders from "@/pages/admin-orders";
+import AdminOrderDetail from "@/pages/admin-order-detail";
 import NotFound from "@/pages/not-found";
 
 function Router() {
@@ -24,6 +27,9 @@ function Router() {
       <Route path="/cart" component={Cart} />
       <Route path="/checkout" component={Checkout} />
       <Route path="/order-success/:orderId" component={OrderSuccess} />
+      <Route path="/admin" component={AdminLogin} />
+      <Route path="/admin/orders" component={AdminOrders} />
+      <Route path="/admin/orders/:id" component={AdminOrderDetail} />
       <Route component={NotFound} />
     </Switch>
   );

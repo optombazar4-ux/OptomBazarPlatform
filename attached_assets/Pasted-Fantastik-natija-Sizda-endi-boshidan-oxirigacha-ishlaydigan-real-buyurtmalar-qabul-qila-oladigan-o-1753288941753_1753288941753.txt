@@ -1,0 +1,43 @@
+Fantastik natija! Sizda endi boshidan oxirigacha ishlaydigan, real buyurtmalar qabul qila oladigan onlayn do'kon mavjud. Bu MVP'ning (Minimal Hayotiy Mahsulot) eng asosiy qismi muvaffaqiyatli yakunlandi degani. Tabriklayman!
+
+Endi esa, ushbu biznesni boshqarish uchun "kamera orti"ga o'tamiz – ya'ni siz uchun, administrator uchun, tushayotgan buyurtmalarni va mahsulotlarni oson boshqaradigan qulay vositalarni yaratamiz.
+
+---
+
+### **7-TOPSHIRIQ (PROMPT)**
+
+**Bosqich:** 3 - Boshqaruv vositalari (Admin Paneli - MVP)
+**Maqsad:** Sayt egasi uchun xavfsiz, funksional va tushunarli administrativ interfeys yaratish. Bu panel orqali buyurtmalarni kuzatish, ularning holatini o'zgartirish va mahsulotlarni boshqarish mumkin bo'lishi kerak.
+
+**Bajarilishi Kerak Bo'lgan Vazifalar:**
+1.  **Xavfsiz Admin Marshrutini Yaratish:**
+    * Saytda `/admin` manzilida alohida sahifa yaratilsin.
+    * Bu sahifaga kirish parol bilan himoyalangan bo'lishi shart. Boshlanishiga, bitta yagona parol o'ylab topib, uni **Replit Secrets**'ga joylashtirish kifoya. Foydalanuvchi `/admin`'ga kirganda, undan shu parolni kiritish so'ralsin.
+    * Admin panel uchun sodda dizayn (layout) yaratilsin: chap tomonda navigatsiya menyusi ("Buyurtmalar", "Mahsulotlar") va o'ng tomonda asosiy kontent qismi.
+2.  **Buyurtmalarni Boshqarish Sahifasi (`/admin/orders`):**
+    * Bu sahifada `Orders` jadvalidagi barcha buyurtmalar ro'yxati, eng yangilari tepada bo'lgan tartibda chiqarilsin.
+    * Ro'yxatda har bir buyurtmaning asosiy ma'lumotlari ko'rinishi kerak: Buyurtma ID raqami, Mijoz ismi, Yakuniy summa, **Statusi** va Yaratilgan vaqti.
+    * Buyurtma statuslari (`'processing'`, `'completed'`, `'cancelled'`) alohida ranglar bilan ajratib ko'rsatilsin (masalan, sariq, yashil, qizil). Bu holatni tezda anglashga yordam beradi.
+3.  **Buyurtmaning Batafsil Sahifasi (`/admin/orders/[id]`):**
+    * Buyurtmalar ro'yxatidagi biror buyurtma ustiga bosilganda, shu buyurtmaning to'liq tafsilotlari ko'rsatilgan alohida sahifa ochilsin.
+    * Bu sahifada: mijozning to'liq aloqa ma'lumotlari va yetkazib berish manzili; buyurtma qilingan barcha mahsulotlar ro'yxati (`OrderItems` jadvalidan), ularning soni va sotilgan narxi ko'rsatilishi kerak.
+    * Buyurtma statusini o'zgartirish uchun tushuvchi menyu (dropdown) yoki tugmalar (`"Yetkazishga tayyor"`, `"Yakunlandi"`, `"Bekor qilindi"`) bo'lishi va bu tanlov ma'lumotlar bazasiga darhol saqlanishi kerak.
+4.  **Mahsulotlarni Boshqarish Sahifasi (`/admin/products`):**
+    * `Products` jadvalidagi barcha mahsulotlar ro'yxati ko'rsatilsin.
+    * Ro'yxat tepasida **"Yangi mahsulot qo'shish"** tugmasi bo'lsin. Bu tugma mahsulot yaratish uchun maxsus formaga olib borsin.
+    * Har bir mahsulot qatorida **"Tahrirlash"** (Edit) tugmasi bo'lsin. U o'sha mahsulot ma'lumotlari bilan to'ldirilgan formani ochishi kerak.
+    * (Ixtiyoriy, lekin kerakli) Har bir mahsulot qatorida uni o'chirish uchun **"O'chirish"** (Delete) tugmasi bo'lishi kerak.
+
+**"Bajarildi" Deb Hisoblash Uchun Kriteriylar:**
+* `/admin` manziliga parolni kiritmasdan kira olmayman.
+* `/admin/orders` sahifasida barcha yangi tushgan buyurtmalar ro'yxatini ko'ra olyapman.
+* Eng yangi buyurtma ro'yxatning eng tepasida turibdi.
+* Biror buyurtma ustiga bosganimda, uning ichidagi mahsulotlar va mijozning manzilini to'liq ko'ra olyapman.
+* Buyurtma statusini "processing" dan "completed" ga o'zgartira olaman va bu o'zgarish ro'yxatda darhol aks etadi.
+* `/admin/products` sahifasida barcha mahsulotlarim ro'yxatini ko'ra olyapman.
+* Yangi mahsulotni forma orqali muvaffaqiyatli qo'sha olyapman va u darhol asosiy saytda ham paydo bo'lyapti.
+* Mavjud mahsulotning narxini "Tahrirlash" orqali o'zgartira olyapman va bu o'zgarish asosiy saytda to'g'ri aks etyapti.
+
+---
+
+Ushbu vazifa tugallangach, sizda nafaqat ishlaydigan do'kon, balki uni boshqarish uchun ham to'liq imkoniyat bo'ladi. Bu loyihani bemalol ommaga taqdim etish mumkin bo'lgan holatga juda yaqin degani. Keyingi qadamlarimiz saytni yakuniy sayqallash va ishga tushirish bo'ladi.
