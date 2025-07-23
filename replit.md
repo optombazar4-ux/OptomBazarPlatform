@@ -7,6 +7,7 @@ This is a full-stack web application built with a React frontend and Express.js 
 ## User Preferences
 
 Preferred communication style: Simple, everyday language.
+Communication language: Uzbek (O'zbek tili).
 
 ## System Architecture
 
