@@ -5,12 +5,23 @@ import { z } from "zod";
 import { phoneSchema, verifyCodeSchema, type User } from "@shared/schema";
 import multer from "multer";
 import { uploadToR2, downloadFromR2, deleteFromR2 } from "./services/r2";
+import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
 import { smsService, generateVerificationCode } from "./services/sms";
 import { telegramService } from "./services/telegram";
 import { randomUUID } from "crypto";
 import session from "express-session";
 
 const upload = multer({ storage: multer.memoryStorage() });
+
+// S3 client for Cloudflare R2
+const s3 = new S3Client({
+  region: 'auto',
+  endpoint: process.env.CLOUDFLARE_R2_ENDPOINT,
+  credentials: {
+    accessKeyId: process.env.CLOUDFLARE_R2_ACCESS_KEY_ID!,
+    secretAccessKey: process.env.CLOUDFLARE_R2_SECRET_ACCESS_KEY!,
+  },
+});
 
 export async function registerRoutes(app: Express): Promise<Server> {
   // Session configuration
@@ -893,6 +904,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({
         success: false,
         message: 'Statistikalarni olishda xatolik',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // File upload for product images
+  app.post('/api/admin/products/:id/images', adminAuth, upload.single('image'), async (req, res) => {
+    try {
+      const productId = parseInt(req.params.id);
+      
+      if (!req.file) {
+        return res.status(400).json({
+          success: false,
+          message: 'Rasm fayli yuklanmadi'
+        });
+      }
+
+      // Upload to Cloudflare R2
+      const key = `products/${productId}/${Date.now()}-${req.file.originalname}`;
+      
+      const command = new PutObjectCommand({
+        Bucket: process.env.CLOUDFLARE_R2_BUCKET_NAME,
+        Key: key,
+        Body: req.file.buffer,
+        ContentType: req.file.mimetype,
+      });
+
+      await s3.send(command);
+      
+      const imageUrl = `${process.env.CLOUDFLARE_R2_ENDPOINT}/${process.env.CLOUDFLARE_R2_BUCKET_NAME}/${key}`;
+      
+      // Save to database
+      const imageData = {
+        productId,
+        imageUrl,
+        altText: req.body.altText || `${req.file.originalname} rasmi`
+      };
+
+      const image = await storage.createProductImage(imageData);
+      
+      res.json({
+        success: true,
+        data: image,
+        message: 'Rasm muvaffaqiyatli yuklandi'
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: 'Rasm yuklashda xatolik',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Delete product image
+  app.delete('/api/admin/products/images/:imageId', adminAuth, async (req, res) => {
+    try {
+      const imageId = parseInt(req.params.imageId);
+      await storage.deleteProductImage(imageId);
+      
+      res.json({
+        success: true,
+        message: 'Rasm muvaffaqiyatli o\'chirildi'
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: 'Rasm o\'chirishda xatolik',
         error: error instanceof Error ? error.message : 'Unknown error'
       });
     }

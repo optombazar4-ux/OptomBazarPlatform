@@ -46,6 +46,8 @@ export interface IStorage {
   createProduct(productData: any): Promise<Product>;
   updateProduct(id: number, productData: any): Promise<void>;
   deleteProduct(id: number): Promise<void>;
+  createProductImage(imageData: any): Promise<ProductImage>;
+  deleteProductImage(imageId: number): Promise<void>;
   getOrderStats(): Promise<{ totalOrders: number; totalRevenue: string; pendingOrders: number; completedOrders: number; }>;
   
   // Delivery methods
@@ -275,6 +277,20 @@ export class DatabaseStorage implements IStorage {
     await db
       .delete(products)
       .where(eq(products.id, id));
+  }
+
+  async createProductImage(imageData: any): Promise<ProductImage> {
+    const [image] = await db
+      .insert(productImages)
+      .values(imageData)
+      .returning();
+    return image;
+  }
+
+  async deleteProductImage(imageId: number): Promise<void> {
+    await db
+      .delete(productImages)
+      .where(eq(productImages.id, imageId));
   }
 
   async getOrderStats(): Promise<{ totalOrders: number; totalRevenue: string; pendingOrders: number; completedOrders: number; }> {

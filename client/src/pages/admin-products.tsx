@@ -11,7 +11,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
-import { Plus, Edit, Trash2, RefreshCw } from "lucide-react";
+import { Plus, Edit, Trash2, RefreshCw, Upload, X } from "lucide-react";
 import AdminLayout from "@/components/AdminLayout";
 import { useAdmin } from "@/hooks/useAdmin";
 import { queryClient } from "@/lib/queryClient";
@@ -27,12 +27,20 @@ interface ProductFormData {
   brandId: string;
 }
 
+interface ProductImage {
+  id: number;
+  productId: number;
+  imageUrl: string;
+  altText: string;
+}
+
 export default function AdminProducts() {
   const [, setLocation] = useLocation();
   const { isAuthenticated, isLoading: authLoading, getAuthHeaders } = useAdmin();
   const { toast } = useToast();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
   const [editingProduct, setEditingProduct] = useState<any>(null);
+  const [selectedImages, setSelectedImages] = useState<File[]>([]);
   const [formData, setFormData] = useState<ProductFormData>({
     nameUz: '',
     nameRu: '',
@@ -108,7 +116,7 @@ export default function AdminProducts() {
       
       return response.json();
     },
-    onSuccess: () => {
+    onSuccess: (data) => {
       toast({
         title: "Muvaffaqiyat",
         description: "Mahsulot muvaffaqiyatli qo'shildi",
@@ -116,6 +124,11 @@ export default function AdminProducts() {
       setIsDialogOpen(false);
       resetForm();
       queryClient.invalidateQueries({ queryKey: ['/api/admin/products'] });
+      
+      // Upload images if any
+      if (selectedImages.length > 0 && data?.data?.id) {
+        uploadImages(data.data.id);
+      }
     },
     onError: (error: any) => {
       toast({
@@ -158,6 +171,11 @@ export default function AdminProducts() {
       setEditingProduct(null);
       resetForm();
       queryClient.invalidateQueries({ queryKey: ['/api/admin/products'] });
+      
+      // Upload new images if any
+      if (selectedImages.length > 0) {
+        uploadImages(editingProduct.id);
+      }
     },
     onError: (error: any) => {
       toast({
@@ -208,6 +226,37 @@ export default function AdminProducts() {
       categoryId: 'none',
       brandId: 'none'
     });
+    setSelectedImages([]);
+  };
+
+  const uploadImages = async (productId: number) => {
+    for (const image of selectedImages) {
+      const formData = new FormData();
+      formData.append('image', image);
+      formData.append('altText', `${image.name} rasmi`);
+
+      try {
+        await fetch(`/api/admin/products/${productId}/images`, {
+          method: 'POST',
+          headers: getAuthHeaders(),
+          body: formData,
+        });
+      } catch (error) {
+        console.error('Error uploading image:', error);
+      }
+    }
+    setSelectedImages([]);
+  };
+
+  const handleImageSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      const files = Array.from(e.target.files);
+      setSelectedImages(prev => [...prev, ...files]);
+    }
+  };
+
+  const removeImage = (index: number) => {
+    setSelectedImages(prev => prev.filter((_, i) => i !== index));
   };
 
   const handleEdit = (product: any) => {
@@ -375,6 +424,54 @@ export default function AdminProducts() {
                         </SelectContent>
                       </Select>
                     </div>
+                  </div>
+
+                  {/* Image Upload Section */}
+                  <div>
+                    <Label>Mahsulot rasmlari</Label>
+                    <div className="mt-2">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        onChange={handleImageSelect}
+                        className="hidden"
+                        id="image-upload"
+                      />
+                      <label
+                        htmlFor="image-upload"
+                        className="flex items-center justify-center w-full h-32 border-2 border-dashed border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50"
+                      >
+                        <div className="text-center">
+                          <Upload className="w-8 h-8 mx-auto mb-2 text-gray-400" />
+                          <p className="text-sm text-gray-500">
+                            Rasm yuklash uchun bosing yoki suring
+                          </p>
+                        </div>
+                      </label>
+                    </div>
+                    
+                    {/* Selected Images Preview */}
+                    {selectedImages.length > 0 && (
+                      <div className="mt-4 grid grid-cols-3 gap-2">
+                        {selectedImages.map((image, index) => (
+                          <div key={index} className="relative">
+                            <img
+                              src={URL.createObjectURL(image)}
+                              alt={`Preview ${index + 1}`}
+                              className="w-full h-20 object-cover rounded"
+                            />
+                            <button
+                              type="button"
+                              onClick={() => removeImage(index)}
+                              className="absolute -top-1 -right-1 bg-red-500 text-white rounded-full w-5 h-5 flex items-center justify-center text-xs"
+                            >
+                              <X className="w-3 h-3" />
+                            </button>
+                          </div>
+                        ))}
+                      </div>
+                    )}
                   </div>
 
                   <div className="flex justify-end gap-2">
