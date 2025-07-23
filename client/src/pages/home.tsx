@@ -21,7 +21,8 @@ import {
   Clock,
   LogIn,
   LogOut,
-  User
+  User,
+  Package
 } from "lucide-react";
 
 interface TestResult {

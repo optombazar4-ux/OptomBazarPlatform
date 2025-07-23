@@ -20,6 +20,7 @@ import {
   Plus,
   Minus
 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface Product {
   id: number;
@@ -56,6 +57,7 @@ export default function ProductDetail() {
   const productId = parseInt(params.id as string);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
   const [quantity, setQuantity] = useState(1);
+  const { toast } = useToast();
 
   const { data: productData, isLoading, error } = useQuery({
     queryKey: ['/api/products', productId],

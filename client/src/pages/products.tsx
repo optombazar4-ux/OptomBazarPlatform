@@ -15,6 +15,7 @@ import {
   Search,
   Filter
 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 interface Product {
   id: number;
@@ -56,6 +57,7 @@ export default function Products() {
   const [, setLocation] = useLocation();
   const [selectedCategory, setSelectedCategory] = useState<number | null>(null);
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
+  const { toast } = useToast();
 
   const { data: categoriesData, isLoading: categoriesLoading } = useQuery({
     queryKey: ['/api/categories'],
