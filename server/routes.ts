@@ -775,6 +775,129 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin product management
+  app.get('/api/admin/products', adminAuth, async (req, res) => {
+    try {
+      const products = await storage.getAllProducts();
+      res.json({
+        success: true,
+        data: products
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: 'Mahsulotlarni olishda xatolik',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  app.post('/api/admin/products', adminAuth, async (req, res) => {
+    try {
+      const { nameUz, nameRu, descriptionUz, descriptionRu, price, wholesalePrice, categoryId, brandId } = req.body;
+      
+      const productData = {
+        nameUz,
+        nameRu,
+        descriptionUz,
+        descriptionRu,
+        price: price.toString(),
+        wholesalePrice: wholesalePrice.toString(),
+        categoryId: categoryId || null,
+        brandId: brandId || null
+      };
+
+      const product = await storage.createProduct(productData);
+      
+      res.json({
+        success: true,
+        data: product,
+        message: 'Mahsulot muvaffaqiyatli qo\'shildi'
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: 'Mahsulot qo\'shishda xatolik',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  app.put('/api/admin/products/:id', adminAuth, async (req, res) => {
+    try {
+      const productId = parseInt(req.params.id);
+      const { nameUz, nameRu, descriptionUz, descriptionRu, price, wholesalePrice, categoryId, brandId } = req.body;
+      
+      const productData = {
+        nameUz,
+        nameRu,
+        descriptionUz,
+        descriptionRu,
+        price: price.toString(),
+        wholesalePrice: wholesalePrice.toString(),
+        categoryId: categoryId || null,
+        brandId: brandId || null
+      };
+
+      await storage.updateProduct(productId, productData);
+      
+      res.json({
+        success: true,
+        message: 'Mahsulot muvaffaqiyatli yangilandi'
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: 'Mahsulot yangilashda xatolik',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  app.delete('/api/admin/products/:id', adminAuth, async (req, res) => {
+    try {
+      const productId = parseInt(req.params.id);
+      await storage.deleteProduct(productId);
+      
+      res.json({
+        success: true,
+        message: 'Mahsulot muvaffaqiyatli o\'chirildi'
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: 'Mahsulot o\'chirishda xatolik',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
+  // Admin dashboard stats
+  app.get('/api/admin/stats', adminAuth, async (req, res) => {
+    try {
+      const stats = await storage.getOrderStats();
+      const products = await storage.getAllProducts();
+      const categories = await storage.getAllCategories();
+      const brands = await storage.getAllBrands();
+
+      res.json({
+        success: true,
+        data: {
+          ...stats,
+          totalProducts: products.length,
+          totalCategories: categories.length,
+          totalBrands: brands.length
+        }
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: 'Statistikalarni olishda xatolik',
+        error: error instanceof Error ? error.message : 'Unknown error'
+      });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

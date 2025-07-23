@@ -43,6 +43,10 @@ export interface IStorage {
   getProductById(id: number): Promise<(Product & { category: Category | null; brand: Brand | null; images: ProductImage[] }) | undefined>;
   getAllCategories(): Promise<Category[]>;
   getAllBrands(): Promise<Brand[]>;
+  createProduct(productData: any): Promise<Product>;
+  updateProduct(id: number, productData: any): Promise<void>;
+  deleteProduct(id: number): Promise<void>;
+  getOrderStats(): Promise<{ totalOrders: number; totalRevenue: string; pendingOrders: number; completedOrders: number; }>;
   
   // Delivery methods
   getDeliveryMethods(): Promise<DeliveryMethod[]>;
@@ -250,6 +254,43 @@ export class DatabaseStorage implements IStorage {
       .from(orderItems)
       .innerJoin(products, eq(orderItems.productId, products.id))
       .where(eq(orderItems.orderId, orderId));
+  }
+
+  async createProduct(productData: any): Promise<Product> {
+    const [product] = await db
+      .insert(products)
+      .values(productData)
+      .returning();
+    return product;
+  }
+
+  async updateProduct(id: number, productData: any): Promise<void> {
+    await db
+      .update(products)
+      .set(productData)
+      .where(eq(products.id, id));
+  }
+
+  async deleteProduct(id: number): Promise<void> {
+    await db
+      .delete(products)
+      .where(eq(products.id, id));
+  }
+
+  async getOrderStats(): Promise<{ totalOrders: number; totalRevenue: string; pendingOrders: number; completedOrders: number; }> {
+    const allOrders = await db.select().from(orders);
+    
+    const totalOrders = allOrders.length;
+    const totalRevenue = allOrders.reduce((sum, order) => sum + parseFloat(order.grandTotal), 0).toString();
+    const pendingOrders = allOrders.filter(order => order.status === 'pending_payment').length;
+    const completedOrders = allOrders.filter(order => order.status === 'completed').length;
+
+    return {
+      totalOrders,
+      totalRevenue,
+      pendingOrders,
+      completedOrders
+    };
   }
 }
 

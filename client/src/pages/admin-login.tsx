@@ -47,7 +47,7 @@ export default function AdminLogin() {
           title: "Xush kelibsiz!",
           description: "Admin panelga muvaffaqiyatli kirdingiz",
         });
-        setLocation('/admin/orders');
+        setLocation('/admin/dashboard');
       } else {
         throw new Error(data.message);
       }

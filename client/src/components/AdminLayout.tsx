@@ -3,7 +3,7 @@ import { Link, useLocation } from "wouter";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useAdmin } from "@/hooks/useAdmin";
-import { Package, ShoppingCart, LogOut, Users } from "lucide-react";
+import { Package, ShoppingCart, LogOut, Users, BarChart3 } from "lucide-react";
 
 interface AdminLayoutProps {
   children: ReactNode;
@@ -14,6 +14,12 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   const { logout } = useAdmin();
 
   const navigation = [
+    {
+      name: "Boshqaruv",
+      href: "/admin/dashboard",
+      icon: BarChart3,
+      current: location === "/admin/dashboard"
+    },
     {
       name: "Buyurtmalar",
       href: "/admin/orders",
