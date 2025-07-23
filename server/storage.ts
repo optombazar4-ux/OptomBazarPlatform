@@ -2,12 +2,20 @@ import {
   users, 
   files, 
   verificationCodes,
+  categories,
+  brands,
+  products,
+  productImages,
   type User, 
   type InsertUser, 
   type File, 
   type InsertFile,
   type VerificationCode,
-  type InsertVerificationCode
+  type InsertVerificationCode,
+  type Category,
+  type Brand,
+  type Product,
+  type ProductImage
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, and, gt } from "drizzle-orm";
@@ -20,6 +28,13 @@ export interface IStorage {
   createVerificationCode(insertCode: InsertVerificationCode): Promise<VerificationCode>;
   getValidVerificationCode(phoneNumber: string, code: string): Promise<VerificationCode | undefined>;
   deleteVerificationCode(id: number): Promise<void>;
+  
+  // Product methods
+  getAllProducts(): Promise<(Product & { category: Category | null; brand: Brand | null; images: ProductImage[] })[]>;
+  getProductsByCategory(categoryId: number): Promise<(Product & { category: Category | null; brand: Brand | null; images: ProductImage[] })[]>;
+  getProductById(id: number): Promise<(Product & { category: Category | null; brand: Brand | null; images: ProductImage[] }) | undefined>;
+  getAllCategories(): Promise<Category[]>;
+  getAllBrands(): Promise<Brand[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -73,6 +88,97 @@ export class DatabaseStorage implements IStorage {
 
   async deleteVerificationCode(id: number): Promise<void> {
     await db.delete(verificationCodes).where(eq(verificationCodes.id, id));
+  }
+
+  async getAllProducts(): Promise<(Product & { category: Category | null; brand: Brand | null; images: ProductImage[] })[]> {
+    const result = await db
+      .select({
+        product: products,
+        category: categories,
+        brand: brands,
+      })
+      .from(products)
+      .leftJoin(categories, eq(products.categoryId, categories.id))
+      .leftJoin(brands, eq(products.brandId, brands.id));
+
+    // Get images for all products
+    const productIds = result.map(r => r.product.id);
+    let images: ProductImage[] = [];
+    if (productIds.length > 0) {
+      images = await db
+        .select()
+        .from(productImages);
+    }
+
+    return result.map(r => ({
+      ...r.product,
+      category: r.category,
+      brand: r.brand,
+      images: images.filter(img => img.productId === r.product.id),
+    }));
+  }
+
+  async getProductsByCategory(categoryId: number): Promise<(Product & { category: Category | null; brand: Brand | null; images: ProductImage[] })[]> {
+    const result = await db
+      .select({
+        product: products,
+        category: categories,
+        brand: brands,
+      })
+      .from(products)
+      .leftJoin(categories, eq(products.categoryId, categories.id))
+      .leftJoin(brands, eq(products.brandId, brands.id))
+      .where(eq(products.categoryId, categoryId));
+
+    const productIds = result.map(r => r.product.id);
+    if (productIds.length === 0) return [];
+
+    const images = await db
+      .select()
+      .from(productImages);
+
+    return result.map(r => ({
+      ...r.product,
+      category: r.category,
+      brand: r.brand,
+      images: images.filter(img => img.productId === r.product.id),
+    }));
+  }
+
+  async getProductById(id: number): Promise<(Product & { category: Category | null; brand: Brand | null; images: ProductImage[] }) | undefined> {
+    const result = await db
+      .select({
+        product: products,
+        category: categories,
+        brand: brands,
+      })
+      .from(products)
+      .leftJoin(categories, eq(products.categoryId, categories.id))
+      .leftJoin(brands, eq(products.brandId, brands.id))
+      .where(eq(products.id, id));
+
+    if (result.length === 0) return undefined;
+
+    const images = await db
+      .select()
+      .from(productImages)
+      .where(eq(productImages.productId, id));
+
+    const productData = result[0];
+    return {
+      ...productData.product,
+      category: productData.category,
+      brand: productData.brand,
+      images,
+    };
+  }
+
+  async getAllCategories(): Promise<Category[]> {
+    return await db.select().from(categories);
+  }
+
+  async getAllBrands(): Promise<Brand[]> {
+    return await db.select().from(brands);
   }
 }
 

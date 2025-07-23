@@ -1,0 +1,48 @@
+Juda soz! Foydalanuvchilar endi saytga kira oladi. Bu juda katta qadam. Endi esa ularga ko'rsatadigan narsamiz bo'lishi kerak – ya'ni mahsulotlar.
+
+Bu bosqichda biz saytni kontent bilan to'ldirib, uni haqiqiy onlayn-do'konga o'xshatib, mahsulotlar katalogini yaratamiz.
+
+Marhamat, navbatdagi topshiriq.
+
+---
+
+### **3-TOPSHIRIQ (PROMPT)**
+
+**Bosqich:** 1 - MVP Yadrosi (Mahsulotlarni ko'rsatish)
+**Maqsad:** Ma'lumotlar bazasidagi mahsulotlarni foydalanuvchilarga chiroyli va qulay tarzda ko'rsatish. Saytni "onlayn vitrina"ga aylantirish.
+
+**Bajarilishi Kerak Bo'lgan Vazifalar:**
+1.  **Ma'lumotlar Bazasi Jadvallarini Yaratish:**
+    * **Neon** ma'lumotlar bazasida quyidagi yangi jadvallar yaratilsin:
+    * `Products` jadvali. Ustunlar:
+        * `id`, `name_uz`, `name_ru`, `description_uz`, `description_ru`, `price_dona` (son turi), `price_korobka` (son turi), `quantity_in_korobka` (son turi), `sku` (artikul, matn), `category_id` (son, `Categories` jadvaliga havola), `brand_id` (son, `Brands` jadvaliga havola), `created_at`.
+    * `Categories` jadvali. Ustunlar: `id`, `name_uz`, `name_ru`.
+    * `Brands` jadvali. Ustunlar: `id`, `name`.
+    * `ProductImages` jadvali. Ustunlar: `id`, `product_id` (`Products` jadvaliga havola), `image_url` (Cloudflare R2'dagi rasm manzili), `is_main` (bu asosiy rasmmi yoki yo'qligini bildiruvchi mantiqiy (boolean) tur).
+2.  **Test Ma'lumotlarini Kiritish:**
+    * Dasturchi tomonidan to'g'ridan-to'g'ri Neon ma'lumotlar bazasiga test uchun **5-10 ta mahsulot**, **2-3 ta kategoriya** va **2-3 ta brend** haqidagi ma'lumotlar qo'lda kiritilishi kerak. Har bir mahsulot uchun kamida 2-3 ta rasm `ProductImages` jadvaliga qo'shilishi kerak.
+3.  **Mahsulotlar Ro'yxati Sahifasini Yaratish (Katalog):**
+    * Bosh sahifada yoki `/products` manzilida barcha mahsulotlarni ma'lumotlar bazasidan olib, "kartochka" (grid) ko'rinishida chiqaradigan sahifa yaratilsin.
+    * Har bir mahsulot kartochkasida uning asosiy rasmi (`is_main=true` bo'lgan rasm), nomi, donabay narxi va "Batafsil" tugmasi bo'lishi kerak.
+4.  **Mahsulotning Shaxsiy Sahifasini Yaratish:**
+    * Mahsulot kartochkasi bosilganda, o'sha mahsulotga oid to'liq ma'lumotlar chiqadigan alohida dinamik sahifa (`/products/[id]` yoki `/products/[sku]`) yaratilsin.
+    * Bu sahifada:
+        * Mahsulotning barcha rasmlari (katta rasm va kichik galereya ko'rinishida).
+        * Nomi, tavsifi, barcha narxlari (dona, korobka).
+        * Barcha texnik xususiyatlari (brend, artikul, karobkadagi soni).
+        * "Savatga qo'shish" tugmasi (hozircha ishlamasa ham, dizayni bo'lishi kerak).
+5.  **Kategoriyalar Bo'yicha Filtrlash:**
+    * Katalog sahifasining yon panelida (`sidebar`) barcha kategoriyalar ro'yxati chiqsin.
+    * Biror kategoriya nomi bosilganda, sahifadagi mahsulotlar ro'yxati yangilanib, faqat o'sha toifadagi mahsulotlar ko'rsatilishi kerak.
+
+**"Bajarildi" Deb Hisoblash Uchun Kriteriylar:**
+* Neon ma'lumotlar bazasida `Products`, `Categories`, `Brands`, `ProductImages` jadvallari to'g'ri yaratilgan.
+* Saytning bosh sahifasida men ma'lumotlar bazasiga qo'lda kiritgan 5-10 ta test mahsuloti ko'rinib turibdi.
+* Har bir mahsulot kartochkasida rasm, nom va narx bor.
+* Mahsulot ustiga bosganimda, uning barcha ma'lumotlari (barcha rasmlari, to'liq tavsifi) mavjud bo'lgan alohida sahifa ochilmoqda.
+* Kategoriyalar ro'yxati ko'rinib turibdi va ularni bosish orqali mahsulotlar to'g'ri filtrlanmoqda.
+* **Eng muhimi:** Barcha mahsulot rasmlari Replit serveridan emas, to'g'ridan-to'g'ri **Cloudflare R2**'dagi URL manzilidan yuklanmoqda.
+
+---
+
+Bu vazifalarni bajarganingizdan so'ng, bizda deyarli tayyor onlayn-vitrina paydo bo'ladi. Shundan keyin eng qiziqarli va murakkab qism – **4-Topshiriq (Savat va "Aqlli" Narxlash)**'ga o'tamiz.

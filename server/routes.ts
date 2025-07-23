@@ -226,6 +226,88 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Product endpoints
+  app.get("/api/products", async (req, res) => {
+    try {
+      const categoryId = req.query.category ? parseInt(req.query.category as string) : null;
+      
+      let products;
+      if (categoryId) {
+        products = await storage.getProductsByCategory(categoryId);
+      } else {
+        products = await storage.getAllProducts();
+      }
+      
+      res.json({
+        success: true,
+        data: products
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: "Mahsulotlarni yuklashda xatolik",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  app.get("/api/products/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const product = await storage.getProductById(id);
+      
+      if (!product) {
+        return res.status(404).json({
+          success: false,
+          message: "Mahsulot topilmadi"
+        });
+      }
+      
+      res.json({
+        success: true,
+        data: product
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: "Mahsulotni yuklashda xatolik",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  app.get("/api/categories", async (req, res) => {
+    try {
+      const categories = await storage.getAllCategories();
+      res.json({
+        success: true,
+        data: categories
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: "Kategoriyalarni yuklashda xatolik",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
+  app.get("/api/brands", async (req, res) => {
+    try {
+      const brands = await storage.getAllBrands();
+      res.json({
+        success: true,
+        data: brands
+      });
+    } catch (error) {
+      res.status(500).json({
+        success: false,
+        message: "Brendlarni yuklashda xatolik",
+        error: error instanceof Error ? error.message : "Unknown error"
+      });
+    }
+  });
+
   // User management endpoints
   app.post("/api/users", async (req, res) => {
     try {

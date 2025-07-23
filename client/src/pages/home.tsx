@@ -196,9 +196,16 @@ export default function Home() {
                 </Link>
               )}
               
+              <Link href="/products">
+                <Button variant="outline" size="sm" className="mr-3">
+                  <Package className="w-4 h-4 mr-2" />
+                  Mahsulotlar
+                </Button>
+              </Link>
+              
               <Badge variant="secondary" className="flex items-center space-x-1">
                 <Circle className="w-3 h-3" />
-                <span>2-Topshiriq</span>
+                <span>3-Topshiriq</span>
               </Badge>
             </div>
           </div>
